@@ -346,6 +346,19 @@ def write_run(payload: dict, garmin_flags: list[str], fitbit_flags: list[str]) -
     with open(index_path, "w") as f:
         json.dump(manifest, f, indent=2)
 
+    if payload.get("polar_device_name"):
+        polar_payloads = []
+        for run in manifest:
+            if not run.get("polar_device_name"):
+                continue
+            p_path = os.path.join(DOCS_DATA_DIR, f"{run['id']}.json")
+            if os.path.exists(p_path):
+                with open(p_path, "r") as pf:
+                    polar_payloads.append(json.load(pf))
+        effort_context = analysis.build_effort_context_summary(polar_payloads)
+        with open(os.path.join(DOCS_DATA_DIR, "effort_context.json"), "w") as ef:
+            json.dump(effort_context, ef, indent=2)
+
     return entry
 
 

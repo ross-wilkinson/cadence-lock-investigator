@@ -563,6 +563,106 @@
                 text-align: right;
             }
 
+            /* Effort Context (>10 bpm disagreement episodes) */
+            .effortLegend {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 8px 14px;
+            }
+            .effortLegendItem {
+                display: inline-flex;
+                align-items: center;
+                gap: 6px;
+                font-size: 11px;
+                font-weight: 500;
+                color: var(--text-secondary);
+            }
+            .effortSwatch {
+                width: 9px;
+                height: 9px;
+                border-radius: 3px;
+                flex: none;
+            }
+            .effortHeadline {
+                display: flex;
+                align-items: baseline;
+                gap: 10px;
+                flex-wrap: wrap;
+            }
+            .effortBigVal {
+                font-size: 26px;
+                font-weight: 600;
+                letter-spacing: -0.02em;
+                color: var(--text-primary);
+            }
+            .effortSub {
+                font-size: 12px;
+                color: var(--text-secondary);
+            }
+            .effortStackBar {
+                display: flex;
+                width: 100%;
+                height: 10px;
+                border-radius: 999px;
+                overflow: hidden;
+                background: var(--gridline);
+                gap: 1px;
+            }
+            .effortStackSeg { height: 100%; }
+            .effortActivityText {
+                font-size: 12px;
+                color: var(--text-secondary);
+                line-height: 1.45;
+            }
+            .effortDirRow,
+            .effortHrPairs {
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 10px;
+            }
+            .effortMiniCard {
+                background: var(--surface-1);
+                border: 1px solid var(--border);
+                border-radius: 12px;
+                padding: 10px 12px;
+                display: flex;
+                flex-direction: column;
+                gap: 2px;
+            }
+            .effortMiniLabel {
+                font-size: 11px;
+                font-weight: 600;
+                text-transform: uppercase;
+                letter-spacing: 0.03em;
+                color: var(--text-muted);
+            }
+            .effortMiniVal {
+                font-size: 15px;
+                font-weight: 600;
+                color: var(--text-primary);
+            }
+            .effortMiniSub {
+                font-size: 11px;
+                color: var(--text-secondary);
+            }
+            .effortHrBox {
+                background: var(--surface-1);
+                border: 1px solid var(--border);
+                border-radius: 12px;
+                padding: 12px 14px;
+                display: flex;
+                flex-direction: column;
+                gap: 8px;
+            }
+            .effortRunSub {
+                border-top: 1px solid var(--border);
+                padding-top: 8px;
+                font-size: 12px;
+                color: var(--text-secondary);
+                line-height: 1.45;
+            }
+            .effortRunSub strong { color: var(--text-primary); font-weight: 600; }
+
             /* Hand-rolled inline SVG trend chart - no charting library, no CDN,
                the page stays fully offline/static. */
             .trendChartWrap {
@@ -756,6 +856,8 @@
 
                 .modeLabel { min-width: 92px; }
                 .modeValue { min-width: 62px; }
+                .effortDirRow,
+                .effortHrPairs { grid-template-columns: 1fr; }
 
                 /* Wide content scrolls inside its own wrapper rather than
                    pushing the page body sideways. */
@@ -812,16 +914,38 @@
             border-top: 1px solid var(--border);
             display: flex;
             flex-wrap: wrap;
-            gap: 10px 24px;
+            gap: 10px 12px;
           }
           .siteFooterLinks a {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 12px 6px 8px;
+            border-radius: 11px;
+            background: var(--surface-2);
+            border: 1px solid var(--border);
             font-size: 13px;
             font-weight: 500;
-            color: var(--text-secondary);
+            color: var(--text-primary);
             text-decoration: none;
-            transition: color 0.15s ease;
+            transition: border-color 0.15s ease, transform 0.15s ease, color 0.15s ease;
           }
-          .siteFooterLinks a:hover { color: var(--accent); }
+          .siteFooterLinks a:hover {
+            border-color: var(--baseline);
+            color: var(--accent);
+            transform: translateY(-1px);
+          }
+          .siteFooterLinks a:focus-visible {
+            outline: 2px solid var(--accent);
+            outline-offset: 2px;
+          }
+          .siteFooterIcon {
+            width: 22px;
+            height: 22px;
+            border-radius: 6px;
+            flex: none;
+            display: block;
+          }
           @media (max-width: 640px) {
             .siteFooterInner { padding: 28px 16px 36px; }
           }
@@ -914,12 +1038,13 @@
                     </div>
 
                     <div class="dashboardBlock">
-                        <h3 class="dashboardBlockHeading">Effort Context for Suspected Runs</h3>
-                        <div class="dashboardTableWrap">
-                            <table class="dashboardTable" id="dashboardEffort"></table>
+                        <div class="dashboardBlockHead">
+                            <h3 class="dashboardBlockHeading">Effort Context When Error Exceeds 10 bpm</h3>
+                            <div class="effortLegend" id="dashboardEffortLegend" aria-label="Activity categories"></div>
                         </div>
+                        <div class="deviceGroups" id="dashboardEffort"></div>
                         <p class="dashboardCaveat" style="margin:0;">
-                            Computed on moving running seconds (2:30&ndash;10:00/km, Polar&nbsp;H10 90&ndash;215&nbsp;bpm, excluding first 15&nbsp;s of GPS lock) where wrist HR diverged from Polar&nbsp;H10 by &ge;10&nbsp;bpm.
+                            Pooled across all 7 Polar&nbsp;H10 reference runs; excludes first 15&nbsp;s of GPS lock; &plusmn;2&nbsp;s speed alignment; Polar&nbsp;HR 40&ndash;215&nbsp;bpm.
                         </p>
                     </div>
 
@@ -1232,36 +1357,6 @@
                 return `${year} · Week ${parseInt(weekPart, 10)} (${fmt(monday)} – ${fmt(sunday)})`;
             }
 
-            function modeOf(values) {
-                if (!values.length) return null;
-                const counts = new Map();
-                let best = null, bestCount = 0;
-                for (const v of values) {
-                    const c = (counts.get(v) || 0) + 1;
-                    counts.set(v, c);
-                    if (c > bestCount) { bestCount = c; best = v; }
-                }
-                return { value: best, count: bestCount };
-            }
-
-            function bpmBucketLabel(bpm) {
-                const lower = Math.floor(bpm / 10) * 10;
-                return `${lower}-${lower + 10} bpm`;
-            }
-
-            // Walking vs. running split for pace lock buckets: a pace of 8:00
-            // min/km or slower counts as walking, faster than 8:00 counts as
-            // running. Bucket width (0.5 min/km) divides evenly into the 8:00
-            // threshold, so no bucket ever straddles it - classifying by the
-            // bucket's lower bound is exact, never approximate.
-            function paceBucketLocomotion(label) {
-                if (!label) return null;
-                const match = /^(\d+):(\d{2})-/.exec(label);
-                if (!match) return null;
-                const minutes = parseInt(match[1], 10) + parseInt(match[2], 10) / 60;
-                return minutes >= 8.0 ? 'walking' : 'running';
-            }
-
             function formatPercent(v) {
                 return (v === null || v === undefined || isNaN(v)) ? '—' : `${v.toFixed(0)}%`;
             }
@@ -1343,10 +1438,30 @@
                 { key: 'positive_blunder', label: 'Blunder' },
             ];
 
-            const LOCOMOTIONS = [
-                { key: 'walking', label: 'Walking' },
-                { key: 'running', label: 'Running' },
+            const EFFORT_ACTIVITIES = [
+                { key: 'steady_tempo_run', label: 'Steady/Tempo Run', shortLabel: 'Tempo', range: '2:30–5:00/km', color: '#ff375f' },
+                { key: 'easy_run', label: 'Easy Run', shortLabel: 'Easy', range: '5:00–10:00/km', color: '#2997ff' },
+                { key: 'walking', label: 'Walking', shortLabel: 'Walk', range: '10:00–14:00/km', color: '#ff9f0a' },
+                { key: 'stopped', label: 'Stopped', shortLabel: 'Stopped', range: '>14:00/km', color: '#8e8e93' },
             ];
+
+            function formatPaceSec(secPerKm) {
+                if (!isNum(secPerKm) || secPerKm <= 0) return '—';
+                const total = Math.round(secPerKm);
+                const m = Math.floor(total / 60);
+                const s = total % 60;
+                return `${m}:${String(s).padStart(2, '0')}/km`;
+            }
+
+            function formatSignedBpm(v) {
+                if (!isNum(v)) return '—';
+                return `${v >= 0 ? '+' : '−'}${Math.abs(v).toFixed(1)} bpm`;
+            }
+
+            function formatHrIqr(iqr) {
+                if (!Array.isArray(iqr) || iqr.length !== 2 || !isNum(iqr[0]) || !isNum(iqr[1])) return '—';
+                return `IQR ${Math.round(iqr[0])}–${Math.round(iqr[1])}`;
+            }
 
             function isPositiveFlags(flags) {
                 return Array.isArray(flags) && flags.some(f => f && f.startsWith('positive'));
@@ -1415,47 +1530,6 @@
                 return span;
             }
 
-            // Disagreement-second running effort context for ONE device across
-            // its positively-flagged 3-way runs, using that device's filtered
-            // vs-Polar fields (|error| >= 10 bpm, first 15 s after GPS start
-            // excluded, +/-2 s GPS alignment, 2:30-10:00/km, Polar HR
-            // 90-215 bpm, >= 5 qualified running disagreement seconds).
-            function effortRunningStats(positiveRuns, deviceKey) {
-                const runs = positiveRuns.filter(run => Boolean(run[`${deviceKey}_vs_polar_worst_bucket`]));
-                const paceMode = modeOf(runs.map(run => run[`${deviceKey}_vs_polar_worst_bucket`]).filter(Boolean));
-                const gaps = runs.map(run => run[`${deviceKey}_vs_polar_gap_bpm`]).filter(isNum);
-                // Polar's own recorded mean HR in that bucket - a real reading
-                // from the reference strap, not a "the other wrist device was
-                // probably right" proxy.
-                const trueHrMode = modeOf(runs.map(run => run[`${deviceKey}_vs_polar_true_hr_bpm`]).filter(isNum).map(bpmBucketLabel));
-                return {
-                    runCount: runs.length,
-                    mostCommonPaceBucket: paceMode ? paceMode.value : null,
-                    avgHrErrorBpm: meanOf(gaps),
-                    mostCommonTrueHrBucket: trueHrMode ? trueHrMode.value : null,
-                };
-            }
-
-            // Effort context for ONE device x ONE locomotion cell, using only
-            // that device's own vs-Polar fields. The walking/running split is
-            // driven by the device's own worst-disagreement bucket, so the two
-            // devices can (and do) land in different cells for the same run.
-            function effortCellStats(positiveRuns, deviceKey, locomotion) {
-                const runs = positiveRuns.filter(run => paceBucketLocomotion(run[`${deviceKey}_vs_polar_worst_bucket`]) === locomotion);
-                const paceMode = modeOf(runs.map(run => run[`${deviceKey}_vs_polar_worst_bucket`]).filter(Boolean));
-                const gaps = runs.map(run => run[`${deviceKey}_vs_polar_gap_bpm`]).filter(isNum);
-                // Polar's own recorded mean HR in that bucket - a real reading
-                // from the reference strap, not a "the other wrist device was
-                // probably right" proxy.
-                const trueHrMode = modeOf(runs.map(run => run[`${deviceKey}_vs_polar_true_hr_bpm`]).filter(isNum).map(bpmBucketLabel));
-                return {
-                    runCount: runs.length,
-                    mostCommonPaceBucket: paceMode ? paceMode.value : null,
-                    avgHrErrorBpm: meanOf(gaps),
-                    mostCommonTrueHrBucket: trueHrMode ? trueHrMode.value : null,
-                };
-            }
-
             function computeDashboardModel(manifest) {
                 const runs = Array.isArray(manifest) ? manifest : [];
                 const totalRuns = runs.length;
@@ -1506,8 +1580,6 @@
                         .filter(hz => isNum(hz) && hz > 0);
                     const named = threeWayRuns.find(run => run[`${device.key}_device_name`]);
 
-                    const effort = effortRunningStats(positiveRuns, device.key);
-
                     return {
                         key: device.key,
                         label: device.label,
@@ -1521,7 +1593,6 @@
                         reportedWeek: pooledSignedPctError(reportedWeekRuns, device.key),
                         avgCoveragePct: meanOf(coverage),
                         medianRateHz: medianOf(rates),
-                        effort,
                     };
                 });
 
@@ -2002,60 +2073,140 @@
                 });
             }
 
-            function renderDashboardEffort(model) {
-                const table = document.getElementById('dashboardEffort');
-                table.innerHTML = '';
+            function renderDashboardEffort(model, effortContext) {
+                const legendHost = document.getElementById('dashboardEffortLegend');
+                const host = document.getElementById('dashboardEffort');
+                legendHost.innerHTML = '';
+                host.innerHTML = '';
 
-                if (!model.totalThreeWay) {
-                    table.appendChild(buildEmptyNote('No 3-way runs yet — publish a run with a Polar H10 reference to populate effort context.'));
+                EFFORT_ACTIVITIES.forEach(act => {
+                    const item = document.createElement('span');
+                    item.className = 'effortLegendItem';
+                    const swatch = document.createElement('span');
+                    swatch.className = 'effortSwatch';
+                    swatch.style.background = act.color;
+                    item.appendChild(swatch);
+                    item.appendChild(document.createTextNode(`${act.label} (${act.range})`));
+                    legendHost.appendChild(item);
+                });
+
+                const devicesData = effortContext && effortContext.devices;
+                if (!devicesData) {
+                    host.appendChild(buildEmptyNote('Pooled >10 bpm effort context data is unavailable.'));
                     return;
                 }
 
-                const thead = document.createElement('thead');
-                const headRow = document.createElement('tr');
-                ['Device', 'Effort', 'Most Common Running Pace', 'Avg Error (≥10 bpm events)', 'Most Common True HR'].forEach(label => {
-                    const th = document.createElement('th');
-                    th.scope = 'col';
-                    th.appendChild(document.createTextNode(label));
-                    headRow.appendChild(th);
-                });
-                thead.appendChild(headRow);
-                table.appendChild(thead);
+                model.devices.forEach(device => {
+                    const stats = devicesData[device.key];
+                    const group = buildDeviceGroup(device);
+                    if (!stats) {
+                        group.appendChild(buildEmptyNote('No paired Polar H10 telemetry yet.'));
+                        host.appendChild(group);
+                        return;
+                    }
 
-                const tbody = document.createElement('tbody');
-                model.devices.forEach((device, index) => {
-                    const cell = device.effort;
-                    const row = document.createElement('tr');
-                    if (index === 0) row.className = 'groupStart';
+                    // 1. % of paired time >10 bpm off + stacked activity bar
+                    const headline = document.createElement('div');
+                    headline.className = 'effortHeadline';
+                    const bigVal = document.createElement('span');
+                    bigVal.className = 'effortBigVal';
+                    bigVal.textContent = formatPercent1(stats.error_gt10_pct);
+                    const sub = document.createElement('span');
+                    sub.className = 'effortSub';
+                    sub.textContent = `of paired time >10 bpm off (${stats.error_gt10_s.toLocaleString()} of ${stats.total_paired_s.toLocaleString()} s)`;
+                    headline.appendChild(bigVal);
+                    headline.appendChild(sub);
+                    group.appendChild(headline);
 
-                    const th = document.createElement('th');
-                    th.scope = 'row';
-                    const inner = document.createElement('span');
-                    inner.className = `deviceCell ${device.className}`;
-                    inner.appendChild(buildDeviceChip(device.className));
-                    inner.appendChild(document.createTextNode(device.label));
-                    th.appendChild(inner);
-                    row.appendChild(th);
-
-                    const effortCell = document.createElement('td');
-                    effortCell.appendChild(document.createTextNode(
-                        `Running (${pluralRuns(cell.runCount)})`
-                    ));
-                    row.appendChild(effortCell);
-
-                    [
-                        cell.mostCommonPaceBucket || '—',
-                        formatBpm(cell.avgHrErrorBpm),
-                        cell.mostCommonTrueHrBucket || '—',
-                    ].forEach(value => {
-                        const td = document.createElement('td');
-                        td.appendChild(document.createTextNode(value));
-                        row.appendChild(td);
+                    const bar = document.createElement('div');
+                    bar.className = 'effortStackBar';
+                    bar.setAttribute('role', 'img');
+                    const breakdownParts = [];
+                    EFFORT_ACTIVITIES.forEach(act => {
+                        const entry = (stats.activity_breakdown && stats.activity_breakdown[act.key]) || { seconds: 0, pct: 0 };
+                        breakdownParts.push(`${formatPercent1(entry.pct)} ${act.shortLabel}`);
+                        if (entry.pct > 0) {
+                            const seg = document.createElement('div');
+                            seg.className = 'effortStackSeg';
+                            seg.style.width = `${entry.pct}%`;
+                            seg.style.background = act.color;
+                            seg.title = `${act.label}: ${entry.seconds} s (${formatPercent1(entry.pct)})`;
+                            bar.appendChild(seg);
+                        }
                     });
+                    bar.setAttribute('aria-label', `${device.label} activity breakdown during >10 bpm error: ${breakdownParts.join(', ')}`);
+                    group.appendChild(bar);
 
-                    tbody.appendChild(row);
+                    const actText = document.createElement('div');
+                    actText.className = 'effortActivityText';
+                    actText.textContent = breakdownParts.join(' · ');
+                    group.appendChild(actText);
+
+                    // 2. Error direction split
+                    const dirRow = document.createElement('div');
+                    dirRow.className = 'effortDirRow';
+                    [
+                        { label: 'Reading too high', pct: stats.too_high_pct, med: stats.too_high_median_bpm, subCount: stats.too_high_s },
+                        { label: 'Reading too low', pct: stats.too_low_pct, med: stats.too_low_median_bpm, subCount: stats.too_low_s },
+                    ].forEach(item => {
+                        const card = document.createElement('div');
+                        card.className = 'effortMiniCard';
+                        const lbl = document.createElement('div');
+                        lbl.className = 'effortMiniLabel';
+                        lbl.textContent = item.label;
+                        const val = document.createElement('div');
+                        val.className = 'effortMiniVal';
+                        val.textContent = `${formatPercent1(item.pct)} (${formatSignedBpm(item.med)} med)`;
+                        const cnt = document.createElement('div');
+                        cnt.className = 'effortMiniSub';
+                        cnt.textContent = `${item.subCount.toLocaleString()} s`;
+                        card.appendChild(lbl);
+                        card.appendChild(val);
+                        card.appendChild(cnt);
+                        dirRow.appendChild(card);
+                    });
+                    group.appendChild(dirRow);
+
+                    // 3. Typical True HR (Polar H10) vs Watch Reading + While running sub-row
+                    const hrBox = document.createElement('div');
+                    hrBox.className = 'effortHrBox';
+                    const hrPairs = document.createElement('div');
+                    hrPairs.className = 'effortHrPairs';
+                    [
+                        { label: 'True HR (Polar H10)', med: stats.polar_hr_median, iqr: stats.polar_hr_iqr },
+                        { label: `${device.label} Reading`, med: stats.watch_hr_median, iqr: stats.watch_hr_iqr },
+                    ].forEach(side => {
+                        const col = document.createElement('div');
+                        const lbl = document.createElement('div');
+                        lbl.className = 'effortMiniLabel';
+                        lbl.textContent = side.label;
+                        const val = document.createElement('div');
+                        val.className = 'effortMiniVal';
+                        val.textContent = isNum(side.med) ? `${Math.round(side.med)} bpm` : '—';
+                        const iqrEl = document.createElement('div');
+                        iqrEl.className = 'effortMiniSub';
+                        iqrEl.textContent = formatHrIqr(side.iqr);
+                        col.appendChild(lbl);
+                        col.appendChild(val);
+                        col.appendChild(iqrEl);
+                        hrPairs.appendChild(col);
+                    });
+                    hrBox.appendChild(hrPairs);
+
+                    const runSub = document.createElement('div');
+                    runSub.className = 'effortRunSub';
+                    const runLabel = document.createElement('strong');
+                    runLabel.textContent = `While running (${stats.run_error_s} s): `;
+                    runSub.appendChild(runLabel);
+                    const runDetails = stats.run_error_s
+                        ? `Polar ${Math.round(stats.run_polar_hr_median)} vs ${device.label} ${Math.round(stats.run_watch_hr_median)} bpm · ${formatPaceSec(stats.run_pace_median_s_per_km)} · ${Math.round(stats.run_cadence_median_spm)} spm`
+                        : 'No running >10 bpm seconds.';
+                    runSub.appendChild(document.createTextNode(runDetails));
+                    hrBox.appendChild(runSub);
+
+                    group.appendChild(hrBox);
+                    host.appendChild(group);
                 });
-                table.appendChild(tbody);
             }
 
             function renderDashboardThreeWayRuns(manifest) {
@@ -2126,7 +2277,7 @@
                 table.appendChild(tbody);
             }
 
-            function renderDashboard(manifest) {
+            function renderDashboard(manifest, effortContext) {
                 const section = document.getElementById('dashboard');
 
                 if (!Array.isArray(manifest) || manifest.length === 0) {
@@ -2141,7 +2292,7 @@
                 renderDashboardTrimp(model);
                 renderDashboardTrend(model);
                 renderDashboardCoverage(model);
-                renderDashboardEffort(model);
+                renderDashboardEffort(model, effortContext);
                 renderDashboardThreeWayRuns(manifest);
 
                 section.classList.add('visible');
@@ -2276,17 +2427,21 @@
                 sync();
             })();
 
-            fetch('data/index.json')
-                .then(response => {
+            Promise.all([
+                fetch('data/index.json').then(response => {
                     if (!response.ok) {
                         throw new Error(`Manifest not found (HTTP ${response.status}).`);
                     }
                     return response.json();
-                })
-                .then(manifest => {
+                }),
+                fetch('data/effort_context.json')
+                    .then(response => (response.ok ? response.json() : null))
+                    .catch(() => null),
+            ])
+                .then(([manifest, effortContext]) => {
                     fullManifest = manifest;
                     renderHeroKpis(manifest);
-                    renderDashboard(manifest);
+                    renderDashboard(manifest, effortContext);
                     renderRuns(manifest);
                 })
                 .catch(error => {
@@ -2299,15 +2454,95 @@
             <div class="siteFooterInner">
                 <div class="siteFooterHead">
                     <p id="other-projects-heading" class="siteFooterTitle">Cadence-Lock Explorer &mdash; Ross Wilkinson, Ph.D.</p>
-                    <p class="siteFooterMeta">More interactive apps from the <a href="https://ross-wilkinson.github.io/" target="_blank" rel="noreferrer">portfolio</a>.</p>
+                    <p class="siteFooterMeta">More interactive apps from my <a href="https://ross-wilkinson.github.io/" target="_blank" rel="noreferrer">portfolio</a>.</p>
                 </div>
                 <ul class="siteFooterLinks">
-                    <li><a href="https://ross-wilkinson.github.io/" target="_blank" rel="noreferrer">Portfolio</a></li>
-                    <li><a href="https://openwearablevalidation.org" target="_blank" rel="noreferrer">Open Wearable Validation</a></li>
-                    <li><a href="https://ross-wilkinson.github.io/cycling-sim/#/tour" target="_blank" rel="noreferrer">Tour de France Simulator</a></li>
-                    <li><a href="https://ross-wilkinson.github.io/hyrox-method/" target="_blank" rel="noreferrer">HYROX Conditioning Method</a></li>
-                    <li><a href="https://ross-wilkinson.github.io/field-physiology-labs/" target="_blank" rel="noreferrer">Field Physiology Labs</a></li>
-                    <li><a href="https://ross-wilkinson.github.io/commodity-risk-report/" target="_blank" rel="noreferrer">Commodity Risk Report</a></li>
+                    <li>
+                        <a href="https://ross-wilkinson.github.io/" target="_blank" rel="noreferrer">
+                            <svg class="siteFooterIcon" viewBox="0 0 32 32" aria-hidden="true">
+                                <rect width="32" height="32" rx="8" fill="#1D1D1F"/>
+                                <rect x="7" y="7" width="8" height="8" rx="2" fill="#F5F5F7"/>
+                                <rect x="17" y="7" width="8" height="8" rx="2" fill="#2997FF"/>
+                                <rect x="7" y="17" width="8" height="8" rx="2" fill="#30D158"/>
+                                <rect x="17" y="17" width="8" height="8" rx="2" fill="#FF9F0A"/>
+                            </svg>
+                            <span>Portfolio</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="https://openwearablevalidation.org" target="_blank" rel="noreferrer">
+                            <svg class="siteFooterIcon" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+                                <defs>
+                                    <linearGradient id="owv-ft-bg" x1="0" y1="0" x2="36" y2="36" gradientUnits="userSpaceOnUse">
+                                        <stop stop-color="#0a101d"/>
+                                        <stop offset="1" stop-color="#1e293b"/>
+                                    </linearGradient>
+                                    <linearGradient id="owv-ft-cyan" x1="7" y1="11" x2="28" y2="18" gradientUnits="userSpaceOnUse">
+                                        <stop stop-color="#38bdf8"/>
+                                        <stop offset="1" stop-color="#2563eb"/>
+                                    </linearGradient>
+                                    <linearGradient id="owv-ft-gold" x1="7" y1="25" x2="28" y2="18" gradientUnits="userSpaceOnUse">
+                                        <stop stop-color="#f59e0b"/>
+                                        <stop offset="1" stop-color="#fbbf24"/>
+                                    </linearGradient>
+                                </defs>
+                                <rect width="36" height="36" rx="8" fill="url(#owv-ft-bg)"/>
+                                <rect x="0.75" y="0.75" width="34.5" height="34.5" rx="7.25" stroke="rgba(56, 189, 248, 0.28)" stroke-width="0.75"/>
+                                <line x1="7" y1="9.5" x2="29" y2="9.5" stroke="rgba(245, 158, 11, 0.45)" stroke-width="1.2" stroke-dasharray="2 2"/>
+                                <line x1="7" y1="26.5" x2="29" y2="26.5" stroke="rgba(56, 189, 248, 0.45)" stroke-width="1.2" stroke-dasharray="2 2"/>
+                                <line x1="6" y1="18" x2="30" y2="18" stroke="rgba(255, 255, 255, 0.2)" stroke-width="1" stroke-dasharray="3 3"/>
+                                <path d="M 9 7.5 L 6.5 7.5 L 6.5 28.5 L 9 28.5" stroke="rgba(255, 255, 255, 0.45)" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+                                <path d="M 27 7.5 L 29.5 7.5 L 29.5 28.5 L 27 28.5" stroke="rgba(255, 255, 255, 0.45)" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+                                <path d="M 7.5 11.5 C 13.5 12.8, 19.5 16.2, 27 17.5" stroke="url(#owv-ft-cyan)" stroke-width="2.2" stroke-linecap="round"/>
+                                <path d="M 7.5 24.5 C 13.5 23.2, 19.5 19.8, 27 18.5" stroke="url(#owv-ft-gold)" stroke-width="2.2" stroke-linecap="round"/>
+                                <circle cx="27.5" cy="18" r="3" fill="#0a101d" stroke="#eda100" stroke-width="1.4"/>
+                                <circle cx="27.5" cy="18" r="1.1" fill="#ffffff"/>
+                            </svg>
+                            <span>Open Wearable Validation</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="https://ross-wilkinson.github.io/cycling-sim/#/tour" target="_blank" rel="noreferrer">
+                            <svg class="siteFooterIcon" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+                                <rect width="36" height="36" rx="9" fill="#111318"/>
+                                <path d="M5 26L14.5 11.5L20 19.5L24.5 13.5L31 26H5Z" fill="#EAB308" fill-opacity="0.22" stroke="#EAB308" stroke-width="2" stroke-linejoin="round"/>
+                                <circle cx="14.5" cy="11.5" r="2.2" fill="#FACC15"/>
+                            </svg>
+                            <span>Tour de France Simulator</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="https://ross-wilkinson.github.io/hyrox-method/" target="_blank" rel="noreferrer">
+                            <svg class="siteFooterIcon" viewBox="0 0 32 32" aria-hidden="true">
+                                <rect width="32" height="32" rx="8" fill="#5C800F"/>
+                                <rect x="6" y="15" width="3.5" height="11" rx="1.5" fill="#FFFFFF"/>
+                                <rect x="11.5" y="8" width="3.5" height="18" rx="1.5" fill="#FFFFFF"/>
+                                <rect x="17" y="8" width="3.5" height="18" rx="1.5" fill="#FFFFFF"/>
+                                <rect x="22.5" y="12" width="3.5" height="14" rx="1.5" fill="#FFFFFF"/>
+                            </svg>
+                            <span>HYROX Conditioning Method</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="https://ross-wilkinson.github.io/field-physiology-labs/" target="_blank" rel="noreferrer">
+                            <svg class="siteFooterIcon" viewBox="0 0 32 32" aria-hidden="true">
+                                <rect width="32" height="32" rx="8" fill="#661D9D"/>
+                                <path d="M5 23L13 11l5 7 3.5-4.5L27 23H5Z" fill="none" stroke="#FFFFFF" stroke-width="2.1" stroke-linejoin="round"/>
+                                <circle cx="22.5" cy="9.5" r="2" fill="#E9D5FF"/>
+                            </svg>
+                            <span>Field Physiology Labs</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="https://ross-wilkinson.github.io/commodity-risk-report/" target="_blank" rel="noreferrer">
+                            <svg class="siteFooterIcon" viewBox="0 0 32 32" aria-hidden="true">
+                                <rect width="32" height="32" rx="8" fill="#111318"/>
+                                <path d="M5 24C11 23 16 17 20 11c2-3 4.5-4 7-4" fill="none" stroke="#F59E0B" stroke-width="2.4" stroke-linecap="round"/>
+                                <path d="M5 24C12 24 17 20 22 15c2-2 3.5-2.5 5-2.5" fill="none" stroke="#38BDF8" stroke-width="1.8" stroke-linecap="round" stroke-dasharray="2.5 2"/>
+                            </svg>
+                            <span>Commodity Risk Report</span>
+                        </a>
+                    </li>
                 </ul>
             </div>
         </footer>

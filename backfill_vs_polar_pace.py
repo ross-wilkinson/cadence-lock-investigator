@@ -43,6 +43,7 @@ import analysis
 
 DOCS_DATA_DIR = os.path.join("docs", "data")
 INDEX_PATH = os.path.join(DOCS_DATA_DIR, "index.json")
+EFFORT_CONTEXT_PATH = os.path.join(DOCS_DATA_DIR, "effort_context.json")
 
 
 def _vs_polar_fields_for_payload(payload: dict) -> tuple[dict, dict]:
@@ -88,6 +89,7 @@ def main():
     updated = 0
     missing_run_json = []
     polar_rows = []
+    polar_payloads = []
 
     for run in manifest:
         activity_id = run["id"]
@@ -112,6 +114,7 @@ def main():
         updated += 1
         if run.get("polar_device_name"):
             polar_rows.append((run, details))
+            polar_payloads.append(payload)
 
     flags_after = {run["id"]: (run.get("garmin_flags"), run.get("fitbit_flags")) for run in manifest}
     mismatches = [
@@ -121,6 +124,10 @@ def main():
 
     with open(INDEX_PATH, "w") as f:
         json.dump(manifest, f, indent=2)
+
+    effort_context = analysis.build_effort_context_summary(polar_payloads)
+    with open(EFFORT_CONTEXT_PATH, "w") as f:
+        json.dump(effort_context, f, indent=2)
 
     print(f"Runs in manifest: {len(manifest)}")
     print(f"Updated: {updated}")
@@ -162,6 +169,15 @@ def main():
                 f"  {dev:6s} ({len(sus)} qualified suspected runs): "
                 f"most_common_pace={pace_mode}, avg_MAE={avg_gap:.1f} bpm, most_common_true_hr={hr_mode}"
             )
+
+    print(f"\nWrote {EFFORT_CONTEXT_PATH} ({effort_context['run_count']} Polar H10 runs):")
+    for dev in ("garmin", "fitbit"):
+        d = effort_context["devices"][dev]
+        print(
+            f"  {dev:6s}: {d['error_gt10_s']}/{d['total_paired_s']} s ({d['error_gt10_pct']}%) | "
+            f"high={d['too_high_pct']}% (med {d['too_high_median_bpm']:+.1f}) / low={d['too_low_pct']}% (med {d['too_low_median_bpm']:+.1f}) | "
+            f"Polar med={d['polar_hr_median']} {d['polar_hr_iqr']} vs Watch med={d['watch_hr_median']} {d['watch_hr_iqr']}"
+        )
 
 
 if __name__ == "__main__":

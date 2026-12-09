@@ -471,6 +471,201 @@ def filtered_worst_pace_divergence_vs_reference(
     }
 
 
+def _median_iqr(values: list[float], digits: int = 1) -> tuple[float | None, list[float] | None]:
+    if not values:
+        return None, None
+    s = sorted(values)
+    med = round(statistics.median(s), digits)
+    q25 = round(_percentile(s, 0.25), digits)
+    q75 = round(_percentile(s, 0.75), digits)
+    return med, [q25, q75]
+
+
+def pooled_effort_context_vs_reference(
+    payloads: list[dict],
+    device_key: str,
+    reference_key: str = "polar",
+    startup_exclude_seconds: float = 15.0,
+    speed_align_tolerance_seconds: float = 2.0,
+    min_reference_hr_bpm: float = 40.0,
+    max_reference_hr_bpm: float = 215.0,
+    error_threshold_bpm: float = 10.0,
+    min_valid_pace_sec_per_km: float = 150.0,
+) -> dict:
+    """Computes pooled effort-context telemetry across 3-way runs for instants
+    where |device_hr - reference_hr| > error_threshold_bpm (strictly > 10 bpm
+    by default), aligned to nearest GPS speed_mps within +/-2.0 s after
+    excluding the initial startup_exclude_seconds of GPS lock.
+    """
+    hr_key = f"{device_key}_hr"
+    ref_key = f"{reference_key}_hr"
+
+    total_paired_s = 0
+    events = []
+
+    for payload in payloads:
+        time_series = payload.get("time") or []
+        speed_mps = payload.get("speed_mps") or []
+        device_hr = payload.get(hr_key) or []
+        reference_hr = payload.get(ref_key) or []
+        cadence_spm = payload.get("cadence_spm") or []
+        if not time_series or not speed_mps or not device_hr or not reference_hr:
+            continue
+        if not any(v is not None for v in reference_hr):
+            continue
+
+        n_samples = min(len(time_series), len(speed_mps), len(device_hr), len(reference_hr))
+        offsets = _parse_offsets_seconds(time_series[:n_samples])
+
+        speed_offsets: list[float] = []
+        speed_values: list[float] = []
+        for i in range(n_samples):
+            spd = speed_mps[i]
+            if spd is not None and not math.isnan(spd):
+                speed_offsets.append(offsets[i])
+                speed_values.append(float(spd))
+        if not speed_offsets:
+            continue
+
+        cad_offsets: list[float] = []
+        cad_values: list[float] = []
+        for i in range(min(n_samples, len(cadence_spm))):
+            cad = cadence_spm[i]
+            if cad is not None and not math.isnan(cad) and cad > 0:
+                cad_offsets.append(offsets[i])
+                cad_values.append(float(cad))
+
+        cutoff_offset = speed_offsets[0] + startup_exclude_seconds
+        last_gps_offset = speed_offsets[-1] + speed_align_tolerance_seconds
+
+        for i in range(n_samples):
+            t_off = offsets[i]
+            if t_off < cutoff_offset or t_off > last_gps_offset:
+                continue
+            d_hr = device_hr[i]
+            r_hr = reference_hr[i]
+            if d_hr is None or r_hr is None:
+                continue
+            if math.isnan(d_hr) or math.isnan(r_hr) or d_hr <= 0:
+                continue
+            if not (min_reference_hr_bpm <= r_hr <= max_reference_hr_bpm):
+                continue
+
+            spd = _nearest_speed_within_window(
+                t_off, speed_offsets, speed_values, speed_align_tolerance_seconds
+            )
+            if spd is None:
+                continue
+
+            pace_sec = (1000.0 / spd) if spd > 0 else float("inf")
+            if spd > 0 and pace_sec < min_valid_pace_sec_per_km:
+                continue
+
+            total_paired_s += 1
+            diff = float(d_hr) - float(r_hr)
+            if abs(diff) <= error_threshold_bpm:
+                continue
+
+            if spd < 0.5 or pace_sec > 840.0:
+                activity = "stopped"
+            elif pace_sec > 600.0:
+                activity = "walking"
+            elif pace_sec > 300.0:
+                activity = "easy_run"
+            else:
+                activity = "steady_tempo_run"
+
+            cad = _nearest_speed_within_window(
+                t_off, cad_offsets, cad_values, speed_align_tolerance_seconds
+            )
+            events.append({
+                "activity": activity,
+                "pace_sec": pace_sec if spd > 0 else None,
+                "polar_hr": float(r_hr),
+                "watch_hr": float(d_hr),
+                "diff": diff,
+                "cadence": cad,
+            })
+
+    error_gt10_s = len(events)
+    error_gt10_pct = round((error_gt10_s / total_paired_s) * 100, 1) if total_paired_s else 0.0
+
+    activity_breakdown = {}
+    for key in ("steady_tempo_run", "easy_run", "walking", "stopped"):
+        cnt = sum(1 for e in events if e["activity"] == key)
+        activity_breakdown[key] = {
+            "seconds": cnt,
+            "pct": round((cnt / error_gt10_s) * 100, 1) if error_gt10_s else 0.0,
+        }
+
+    high_diffs = [e["diff"] for e in events if e["diff"] > error_threshold_bpm]
+    low_diffs = [e["diff"] for e in events if e["diff"] < -error_threshold_bpm]
+
+    polar_med, polar_iqr = _median_iqr([e["polar_hr"] for e in events], 1)
+    watch_med, watch_iqr = _median_iqr([e["watch_hr"] for e in events], 1)
+
+    run_events = [e for e in events if e["activity"] in ("steady_tempo_run", "easy_run")]
+    run_error_s = len(run_events)
+    run_polar_med, run_polar_iqr = _median_iqr([e["polar_hr"] for e in run_events], 1)
+    run_watch_med, run_watch_iqr = _median_iqr([e["watch_hr"] for e in run_events], 1)
+    run_pace_med, run_pace_iqr = _median_iqr(
+        [e["pace_sec"] for e in run_events if e["pace_sec"] is not None], 1
+    )
+    run_cad_med, run_cad_iqr = _median_iqr(
+        [e["cadence"] for e in run_events if e["cadence"] is not None], 1
+    )
+    run_high_s = sum(1 for e in run_events if e["diff"] > error_threshold_bpm)
+    run_low_s = sum(1 for e in run_events if e["diff"] < -error_threshold_bpm)
+
+    return {
+        "total_paired_s": total_paired_s,
+        "error_gt10_s": error_gt10_s,
+        "error_gt10_pct": error_gt10_pct,
+        "activity_breakdown": activity_breakdown,
+        "too_high_s": len(high_diffs),
+        "too_high_pct": round((len(high_diffs) / error_gt10_s) * 100, 1) if error_gt10_s else 0.0,
+        "too_high_median_bpm": round(statistics.median(high_diffs), 1) if high_diffs else None,
+        "too_low_s": len(low_diffs),
+        "too_low_pct": round((len(low_diffs) / error_gt10_s) * 100, 1) if error_gt10_s else 0.0,
+        "too_low_median_bpm": round(statistics.median(low_diffs), 1) if low_diffs else None,
+        "polar_hr_median": polar_med,
+        "polar_hr_iqr": polar_iqr,
+        "watch_hr_median": watch_med,
+        "watch_hr_iqr": watch_iqr,
+        "run_error_s": run_error_s,
+        "run_polar_hr_median": run_polar_med,
+        "run_polar_hr_iqr": run_polar_iqr,
+        "run_watch_hr_median": run_watch_med,
+        "run_watch_hr_iqr": run_watch_iqr,
+        "run_pace_median_s_per_km": run_pace_med,
+        "run_pace_iqr_s_per_km": run_pace_iqr,
+        "run_cadence_median_spm": run_cad_med,
+        "run_cadence_iqr_spm": run_cad_iqr,
+        "run_too_high_pct": round((run_high_s / run_error_s) * 100, 1) if run_error_s else 0.0,
+        "run_too_low_pct": round((run_low_s / run_error_s) * 100, 1) if run_error_s else 0.0,
+    }
+
+
+def build_effort_context_summary(payloads: list[dict]) -> dict:
+    """Builds the pooled >10 bpm Effort Context JSON payload across all
+    3-way Polar H10 run payloads."""
+    polar_payloads = [
+        p for p in payloads
+        if p.get("polar_device_name") and any(v is not None for v in (p.get("polar_hr") or []))
+    ]
+    return {
+        "run_count": len(polar_payloads),
+        "threshold_bpm": 10.0,
+        "startup_exclude_seconds": 15.0,
+        "speed_align_tolerance_seconds": 2.0,
+        "polar_hr_range_bpm": [40.0, 215.0],
+        "devices": {
+            "garmin": pooled_effort_context_vs_reference(polar_payloads, "garmin"),
+            "fitbit": pooled_effort_context_vs_reference(polar_payloads, "fitbit"),
+        },
+    }
+
+
 # Objective #3, Phase 2: per-second cadence-lock scoring.
 #
 # This is the "production" form of phase1_eda/eda.py's validated design -

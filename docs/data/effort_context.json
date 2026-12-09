@@ -1,0 +1,136 @@
+{
+  "run_count": 7,
+  "threshold_bpm": 10.0,
+  "startup_exclude_seconds": 15.0,
+  "speed_align_tolerance_seconds": 2.0,
+  "polar_hr_range_bpm": [
+    40.0,
+    215.0
+  ],
+  "devices": {
+    "garmin": {
+      "total_paired_s": 10065,
+      "error_gt10_s": 354,
+      "error_gt10_pct": 3.5,
+      "activity_breakdown": {
+        "steady_tempo_run": {
+          "seconds": 152,
+          "pct": 42.9
+        },
+        "easy_run": {
+          "seconds": 76,
+          "pct": 21.5
+        },
+        "walking": {
+          "seconds": 96,
+          "pct": 27.1
+        },
+        "stopped": {
+          "seconds": 30,
+          "pct": 8.5
+        }
+      },
+      "too_high_s": 146,
+      "too_high_pct": 41.2,
+      "too_high_median_bpm": 18.0,
+      "too_low_s": 208,
+      "too_low_pct": 58.8,
+      "too_low_median_bpm": -15.0,
+      "polar_hr_median": 150.0,
+      "polar_hr_iqr": [
+        129.2,
+        173.0
+      ],
+      "watch_hr_median": 157.0,
+      "watch_hr_iqr": [
+        128.8,
+        165.8
+      ],
+      "run_error_s": 228,
+      "run_polar_hr_median": 159.0,
+      "run_polar_hr_iqr": [
+        147.0,
+        173.0
+      ],
+      "run_watch_hr_median": 158.0,
+      "run_watch_hr_iqr": [
+        156.0,
+        166.0
+      ],
+      "run_pace_median_s_per_km": 257.6,
+      "run_pace_iqr_s_per_km": [
+        252.8,
+        314.3
+      ],
+      "run_cadence_median_spm": 173.0,
+      "run_cadence_iqr_spm": [
+        168.0,
+        175.0
+      ],
+      "run_too_high_pct": 30.7,
+      "run_too_low_pct": 69.3
+    },
+    "fitbit": {
+      "total_paired_s": 9991,
+      "error_gt10_s": 1072,
+      "error_gt10_pct": 10.7,
+      "activity_breakdown": {
+        "steady_tempo_run": {
+          "seconds": 268,
+          "pct": 25.0
+        },
+        "easy_run": {
+          "seconds": 224,
+          "pct": 20.9
+        },
+        "walking": {
+          "seconds": 568,
+          "pct": 53.0
+        },
+        "stopped": {
+          "seconds": 12,
+          "pct": 1.1
+        }
+      },
+      "too_high_s": 928,
+      "too_high_pct": 86.6,
+      "too_high_median_bpm": 18.0,
+      "too_low_s": 144,
+      "too_low_pct": 13.4,
+      "too_low_median_bpm": -13.0,
+      "polar_hr_median": 120.0,
+      "polar_hr_iqr": [
+        73.0,
+        145.0
+      ],
+      "watch_hr_median": 136.0,
+      "watch_hr_iqr": [
+        102.8,
+        161.0
+      ],
+      "run_error_s": 492,
+      "run_polar_hr_median": 144.0,
+      "run_polar_hr_iqr": [
+        127.0,
+        151.0
+      ],
+      "run_watch_hr_median": 160.0,
+      "run_watch_hr_iqr": [
+        144.8,
+        167.0
+      ],
+      "run_pace_median_s_per_km": 290.4,
+      "run_pace_iqr_s_per_km": [
+        256.4,
+        350.3
+      ],
+      "run_cadence_median_spm": 168.0,
+      "run_cadence_iqr_spm": [
+        164.0,
+        171.2
+      ],
+      "run_too_high_pct": 85.2,
+      "run_too_low_pct": 14.8
+    }
+  }
+}
