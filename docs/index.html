@@ -438,12 +438,6 @@
                 flex: none;
             }
 
-            .badge-provisional {
-                background: transparent;
-                color: var(--text-muted);
-                border: 1px dashed var(--text-muted);
-            }
-
             /* Ranked prevalence headline: worst device first and visually
                dominant, rather than a symmetric Garmin/Fitbit pair that implies
                the two are equally implicated. */
@@ -893,10 +887,7 @@
 
                 <section id="dashboard">
                     <div class="dashboardBlock">
-                        <div class="dashboardBlockHead">
-                            <h3 class="dashboardBlockHeading">Suspected HR Failures</h3>
-                            <span id="dashboardProvisional"></span>
-                        </div>
+                        <h3 class="dashboardBlockHeading">Suspected HR Failures</h3>
                         <div id="dashboardHeadline"></div>
                         <div class="dashboardCaveat" id="dashboardScope"></div>
                     </div>
@@ -1352,11 +1343,6 @@
                 { key: 'positive_blunder', label: 'Blunder' },
             ];
 
-            // Not a visibility gate - the dashboard renders in full below this
-            // count. It only drives a "provisional" note so a thin sample isn't
-            // read (or shared) as a settled result.
-            const DASHBOARD_SHARING_GATE = 10;
-
             const LOCOMOTIONS = [
                 { key: 'walking', label: 'Walking' },
                 { key: 'running', label: 'Running' },
@@ -1627,19 +1613,8 @@
             }
 
             function renderDashboardScope(model) {
-                const provisional = document.getElementById('dashboardProvisional');
                 const scope = document.getElementById('dashboardScope');
-                provisional.innerHTML = '';
                 scope.innerHTML = '';
-
-                if (model.totalThreeWay < DASHBOARD_SHARING_GATE) {
-                    const badge = document.createElement('span');
-                    badge.className = 'badge badge-provisional';
-                    badge.appendChild(document.createTextNode(
-                        `Provisional — ${model.totalThreeWay} of ${DASHBOARD_SHARING_GATE} 3-way runs`
-                    ));
-                    provisional.appendChild(badge);
-                }
 
                 scope.appendChild(document.createTextNode(
                     `Computed over the ${model.totalThreeWay} 3-way run${model.totalThreeWay === 1 ? '' : 's'} ` +
