@@ -7,21 +7,26 @@
         <script src="https://cdn.plot.ly/plotly-2.24.1.min.js"></script>
         <style>
             * { box-sizing: border-box; }
-            html, body { height: 100%; }
+            html { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+            html, body { min-height: 100%; }
 
             :root {
                 color-scheme: light;
-                --page-plane:      #f9f9f7;
-                --surface-1:       #fcfcfb;
-                --text-primary:    #0b0b0b;
-                --text-secondary:  #52514e;
-                --text-muted:      #898781;
-                --gridline:        #e1e0d9;
-                --baseline:        #c3c2b7;
-                --border:          rgba(11,11,11,0.10);
+                --page-plane:      #f5f5f7;
+                --surface-1:       #ffffff;
+                --surface-2:       #f5f5f7;
+                --text-primary:    #1d1d1f;
+                --text-secondary:  #515154;
+                --text-muted:      #6e6e73;
+                --accent:          #0066cc;
+                --accent-rose:     #c81e3a;
+                --gridline:        rgba(0,0,0,0.08);
+                --baseline:        rgba(0,0,0,0.18);
+                --border:          rgba(0,0,0,0.08);
+                --shadow-card:     0 1px 2px rgba(0,0,0,0.04), 0 4px 16px rgba(0,0,0,0.03);
                 --series-garmin:   #7570b3;
                 --series-fitbit:   #1b9e77;
-                --series-cadence:  #404040;
+                --series-cadence:  #3a3a3c;
                 --series-pace:     #377eb8;
                 --series-polar:    #d95f02;
                 --series-elevation:      #a6761d;
@@ -32,19 +37,23 @@
             @media (prefers-color-scheme: dark) {
                 :root {
                     color-scheme: dark;
-                    --page-plane:      #0d0d0d;
-                    --surface-1:       #1a1a19;
-                    --text-primary:    #ffffff;
-                    --text-secondary:  #c3c2b7;
-                    --text-muted:      #898781;
-                    --gridline:        #2c2c2a;
-                    --baseline:        #383835;
-                    --border:          rgba(255,255,255,0.10);
-                    --series-garmin:   #7570b3;
-                    --series-fitbit:   #1b9e77;
-                    --series-cadence:  #f7f7f7;
-                    --series-pace:     #377eb8;
-                    --series-polar:    #d95f02;
+                    --page-plane:      #000000;
+                    --surface-1:       #161617;
+                    --surface-2:       #1c1c1e;
+                    --text-primary:    #f5f5f7;
+                    --text-secondary:  #c7c7cc;
+                    --text-muted:      #98989d;
+                    --accent:          #2997ff;
+                    --accent-rose:     #ff375f;
+                    --gridline:        rgba(255,255,255,0.09);
+                    --baseline:        rgba(255,255,255,0.22);
+                    --border:          rgba(255,255,255,0.11);
+                    --shadow-card:     none;
+                    --series-garmin:   #9e9ac8;
+                    --series-fitbit:   #30c495;
+                    --series-cadence:  #f5f5f7;
+                    --series-pace:     #64b5f6;
+                    --series-polar:    #ff8c2b;
                     --series-elevation:      #d4a44c;
                     --series-elevation-fill: rgba(212,164,76,0.14);
                     --series-grade:          #f06eae;
@@ -53,42 +62,63 @@
             }
 
             body {
-                font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
-                margin: 0;
-                padding: 20px;
+                font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Segoe UI", system-ui, sans-serif;
+                font-variant-numeric: tabular-nums;
+                margin: 0 auto;
+                max-width: 1200px;
+                padding: 28px 24px 48px;
                 background: var(--page-plane);
                 color: var(--text-primary);
                 display: flex;
                 flex-direction: column;
-                gap: 12px;
+                gap: 16px;
                 overflow-y: auto;
             }
 
-            header { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
-            h1 { font-size: 20px; font-weight: 600; margin: 0; color: var(--text-primary); }
-            #subtitle { font-size: 13px; color: var(--text-secondary); margin: 2px 0 0; }
-            #firmwareFootnote { font-size: 11px; color: var(--text-muted); margin: 4px 0 0; display: none; }
+            header { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+            .eyebrow {
+                font-size: 11px;
+                font-weight: 700;
+                text-transform: uppercase;
+                letter-spacing: 0.08em;
+                color: var(--accent-rose);
+                margin: 0 0 4px;
+            }
+            h1 {
+                font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", system-ui, sans-serif;
+                font-size: clamp(22px, 3vw, 30px);
+                font-weight: 700;
+                letter-spacing: -0.025em;
+                margin: 0;
+                color: var(--text-primary);
+            }
+            #subtitle { font-size: 14px; color: var(--text-secondary); margin: 4px 0 0; }
+            #firmwareFootnote { font-size: 12px; color: var(--text-muted); margin: 4px 0 0; display: none; }
 
             #backLink {
                 font-size: 13px;
-                color: var(--text-secondary);
+                font-weight: 600;
+                color: var(--accent);
                 text-decoration: none;
-                margin: 2px 0 0;
+                margin: 8px 0 0;
                 display: inline-block;
             }
-            #backLink:hover { color: var(--text-primary); }
+            #backLink:hover { text-decoration: underline; }
 
             #tableToggle {
                 font: inherit;
                 font-size: 13px;
-                color: var(--text-secondary);
+                font-weight: 600;
+                color: var(--text-primary);
                 background: var(--surface-1);
                 border: 1px solid var(--border);
-                border-radius: 6px;
-                padding: 6px 12px;
+                border-radius: 999px;
+                padding: 8px 16px;
                 cursor: pointer;
+                box-shadow: var(--shadow-card);
+                transition: border-color 0.16s ease;
             }
-            #tableToggle:hover { color: var(--text-primary); }
+            #tableToggle:hover { border-color: var(--accent); color: var(--accent); }
 
             #loader { font-size: 14px; color: var(--text-secondary); text-align: center; margin-top: 50px; }
 
@@ -96,20 +126,23 @@
                 flex: 0 0 auto;
                 width: 100%;
                 height: 68vh;
-                min-height: 420px;
-                max-height: 720px;
+                min-height: 440px;
+                max-height: 740px;
                 background: var(--surface-1);
                 border: 1px solid var(--border);
-                border-radius: 8px;
+                border-radius: 22px;
+                overflow: hidden;
+                box-shadow: var(--shadow-card);
             }
 
             #tableWrap {
                 display: none;
-                max-height: 40vh;
+                max-height: 44vh;
                 overflow: auto;
                 background: var(--surface-1);
                 border: 1px solid var(--border);
-                border-radius: 8px;
+                border-radius: 18px;
+                box-shadow: var(--shadow-card);
             }
 
             table { width: 100%; border-collapse: collapse; font-size: 13px; }
@@ -119,13 +152,13 @@
                 text-align: right;
                 color: var(--text-muted);
                 font-weight: 600;
-                padding: 8px 12px;
+                padding: 10px 14px;
                 border-bottom: 1px solid var(--gridline);
             }
             thead th:first-child, td:first-child { text-align: left; }
             td {
                 text-align: right;
-                padding: 6px 12px;
+                padding: 7px 14px;
                 color: var(--text-secondary);
                 font-variant-numeric: tabular-nums;
                 border-bottom: 1px solid var(--gridline);
@@ -136,7 +169,8 @@
     <body>
         <header>
             <div>
-                <h1>Cadence Lock Investigation</h1>
+                <p class="eyebrow">Run Telemetry Inspector</p>
+                <h1>Cadence-Lock Explorer</h1>
                 <p id="subtitle">Garmin vs. Fitbit heart rate against stride cadence and pace.</p>
                 <p id="firmwareFootnote"></p>
                 <a id="backLink" href="index.html">&larr; Back to all runs</a>
