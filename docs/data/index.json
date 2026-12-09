@@ -25,12 +25,12 @@
     "garmin_coverage_pct": 48.2,
     "fitbit_coverage_pct": 43.2,
     "polar_coverage_pct": 100.0,
-    "garmin_vs_polar_worst_bucket": "5:30-6:00/km",
-    "garmin_vs_polar_gap_bpm": 3.0,
-    "garmin_vs_polar_true_hr_bpm": 130.9,
-    "fitbit_vs_polar_worst_bucket": "4:30-5:00/km",
-    "fitbit_vs_polar_gap_bpm": 0.6,
-    "fitbit_vs_polar_true_hr_bpm": 158.3,
+    "garmin_vs_polar_worst_bucket": "5:00-5:30/km",
+    "garmin_vs_polar_gap_bpm": 22.2,
+    "garmin_vs_polar_true_hr_bpm": 146.0,
+    "fitbit_vs_polar_worst_bucket": "5:30-6:00/km",
+    "fitbit_vs_polar_gap_bpm": 13.4,
+    "fitbit_vs_polar_true_hr_bpm": 117.9,
     "temperature_c": 18.8,
     "humidity_pct": 69.0,
     "total_trimp_garmin": 84.12,
@@ -40,7 +40,9 @@
     "trimp_difference_garmin_polar": 3.4,
     "trimp_difference_fitbit_polar": -0.8,
     "total_pace_buckets": 25,
-    "buckets_with_hr_divergence": 4
+    "buckets_with_hr_divergence": 4,
+    "garmin_vs_polar_worst_bucket_n": 21,
+    "fitbit_vs_polar_worst_bucket_n": 7
   },
   {
     "id": 23827978093,
@@ -68,12 +70,12 @@
     "garmin_coverage_pct": 49.3,
     "fitbit_coverage_pct": 44.7,
     "polar_coverage_pct": 100.0,
-    "garmin_vs_polar_worst_bucket": "4:30-5:00/km",
-    "garmin_vs_polar_gap_bpm": 1.7,
-    "garmin_vs_polar_true_hr_bpm": 163.0,
-    "fitbit_vs_polar_worst_bucket": "4:00-4:30/km",
-    "fitbit_vs_polar_gap_bpm": 0.4,
-    "fitbit_vs_polar_true_hr_bpm": 165.6,
+    "garmin_vs_polar_worst_bucket": null,
+    "garmin_vs_polar_gap_bpm": null,
+    "garmin_vs_polar_true_hr_bpm": null,
+    "fitbit_vs_polar_worst_bucket": "6:00-6:30/km",
+    "fitbit_vs_polar_gap_bpm": 19.0,
+    "fitbit_vs_polar_true_hr_bpm": 118.8,
     "temperature_c": 18.3,
     "humidity_pct": 63.0,
     "total_trimp_garmin": 84.87,
@@ -83,7 +85,9 @@
     "trimp_difference_garmin_polar": 4.8,
     "trimp_difference_fitbit_polar": 2.5,
     "total_pace_buckets": 19,
-    "buckets_with_hr_divergence": 0
+    "buckets_with_hr_divergence": 0,
+    "garmin_vs_polar_worst_bucket_n": null,
+    "fitbit_vs_polar_worst_bucket_n": 45
   },
   {
     "id": 23803682989,
@@ -110,12 +114,12 @@
     "garmin_coverage_pct": 49.2,
     "fitbit_coverage_pct": 42.5,
     "polar_coverage_pct": 100.0,
-    "garmin_vs_polar_worst_bucket": "4:30-5:00/km",
-    "garmin_vs_polar_gap_bpm": 2.0,
-    "garmin_vs_polar_true_hr_bpm": 154.8,
-    "fitbit_vs_polar_worst_bucket": "5:00-5:30/km",
-    "fitbit_vs_polar_gap_bpm": 0.8,
-    "fitbit_vs_polar_true_hr_bpm": 146.6,
+    "garmin_vs_polar_worst_bucket": "5:00-5:30/km",
+    "garmin_vs_polar_gap_bpm": 13.9,
+    "garmin_vs_polar_true_hr_bpm": 155.5,
+    "fitbit_vs_polar_worst_bucket": null,
+    "fitbit_vs_polar_gap_bpm": null,
+    "fitbit_vs_polar_true_hr_bpm": null,
     "temperature_c": 16.9,
     "humidity_pct": 69.0,
     "total_trimp_garmin": 90.87,
@@ -125,7 +129,9 @@
     "trimp_difference_garmin_polar": 3.8,
     "trimp_difference_fitbit_polar": -3.0,
     "total_pace_buckets": 12,
-    "buckets_with_hr_divergence": 2
+    "buckets_with_hr_divergence": 2,
+    "garmin_vs_polar_worst_bucket_n": 13,
+    "fitbit_vs_polar_worst_bucket_n": null
   },
   {
     "id": 23779514265,
@@ -155,11 +161,11 @@
     "fitbit_coverage_pct": 37.2,
     "polar_coverage_pct": 100.0,
     "garmin_vs_polar_worst_bucket": "4:30-5:00/km",
-    "garmin_vs_polar_gap_bpm": 3.6,
-    "garmin_vs_polar_true_hr_bpm": 165.8,
+    "garmin_vs_polar_gap_bpm": 10.2,
+    "garmin_vs_polar_true_hr_bpm": 161.9,
     "fitbit_vs_polar_worst_bucket": "4:00-4:30/km",
-    "fitbit_vs_polar_gap_bpm": 4.1,
-    "fitbit_vs_polar_true_hr_bpm": 156.1,
+    "fitbit_vs_polar_gap_bpm": 14.9,
+    "fitbit_vs_polar_true_hr_bpm": 151.6,
     "temperature_c": 17.2,
     "humidity_pct": 74.0,
     "total_trimp_garmin": 82.99,
@@ -169,7 +175,9 @@
     "trimp_difference_garmin_polar": 6.7,
     "trimp_difference_fitbit_polar": 11.9,
     "total_pace_buckets": 14,
-    "buckets_with_hr_divergence": 3
+    "buckets_with_hr_divergence": 3,
+    "garmin_vs_polar_worst_bucket_n": 14,
+    "fitbit_vs_polar_worst_bucket_n": 121
   },
   {
     "id": 23767821341,
@@ -212,7 +220,9 @@
     "trimp_difference_garmin_polar": null,
     "trimp_difference_fitbit_polar": null,
     "total_pace_buckets": 19,
-    "buckets_with_hr_divergence": 9
+    "buckets_with_hr_divergence": 9,
+    "garmin_vs_polar_worst_bucket_n": null,
+    "fitbit_vs_polar_worst_bucket_n": null
   },
   {
     "id": 23740991626,
@@ -241,11 +251,11 @@
     "fitbit_coverage_pct": 44.9,
     "polar_coverage_pct": 100.0,
     "garmin_vs_polar_worst_bucket": "5:00-5:30/km",
-    "garmin_vs_polar_gap_bpm": 1.2,
-    "garmin_vs_polar_true_hr_bpm": 158.8,
+    "garmin_vs_polar_gap_bpm": 10.4,
+    "garmin_vs_polar_true_hr_bpm": 158.1,
     "fitbit_vs_polar_worst_bucket": "4:30-5:00/km",
-    "fitbit_vs_polar_gap_bpm": 2.1,
-    "fitbit_vs_polar_true_hr_bpm": 153.7,
+    "fitbit_vs_polar_gap_bpm": 17.6,
+    "fitbit_vs_polar_true_hr_bpm": 147.3,
     "temperature_c": 14.0,
     "humidity_pct": 96.0,
     "total_trimp_garmin": 385.05,
@@ -255,7 +265,9 @@
     "trimp_difference_garmin_polar": 13.9,
     "trimp_difference_fitbit_polar": 2.9,
     "total_pace_buckets": 34,
-    "buckets_with_hr_divergence": 1
+    "buckets_with_hr_divergence": 1,
+    "garmin_vs_polar_worst_bucket_n": 7,
+    "fitbit_vs_polar_worst_bucket_n": 81
   },
   {
     "id": 23728858378,
@@ -283,11 +295,11 @@
     "fitbit_coverage_pct": 46.3,
     "polar_coverage_pct": 100.0,
     "garmin_vs_polar_worst_bucket": "4:00-4:30/km",
-    "garmin_vs_polar_gap_bpm": 0.8,
-    "garmin_vs_polar_true_hr_bpm": 169.1,
+    "garmin_vs_polar_gap_bpm": 15.0,
+    "garmin_vs_polar_true_hr_bpm": 173.4,
     "fitbit_vs_polar_worst_bucket": "4:00-4:30/km",
-    "fitbit_vs_polar_gap_bpm": 1.1,
-    "fitbit_vs_polar_true_hr_bpm": 169.0,
+    "fitbit_vs_polar_gap_bpm": 14.8,
+    "fitbit_vs_polar_true_hr_bpm": 144.4,
     "temperature_c": 15.4,
     "humidity_pct": 78.0,
     "total_trimp_garmin": 97.3,
@@ -297,7 +309,9 @@
     "trimp_difference_garmin_polar": -0.2,
     "trimp_difference_fitbit_polar": 3.5,
     "total_pace_buckets": 22,
-    "buckets_with_hr_divergence": 4
+    "buckets_with_hr_divergence": 4,
+    "garmin_vs_polar_worst_bucket_n": 107,
+    "fitbit_vs_polar_worst_bucket_n": 12
   },
   {
     "id": 23718324572,
@@ -325,11 +339,11 @@
     "fitbit_coverage_pct": 46.2,
     "polar_coverage_pct": 100.0,
     "garmin_vs_polar_worst_bucket": "3:30-4:00/km",
-    "garmin_vs_polar_gap_bpm": 8.3,
-    "garmin_vs_polar_true_hr_bpm": 144.0,
-    "fitbit_vs_polar_worst_bucket": "3:30-4:00/km",
-    "fitbit_vs_polar_gap_bpm": 4.4,
-    "fitbit_vs_polar_true_hr_bpm": 143.8,
+    "garmin_vs_polar_gap_bpm": 12.8,
+    "garmin_vs_polar_true_hr_bpm": 147.9,
+    "fitbit_vs_polar_worst_bucket": "5:30-6:00/km",
+    "fitbit_vs_polar_gap_bpm": 15.8,
+    "fitbit_vs_polar_true_hr_bpm": 140.0,
     "temperature_c": 16.3,
     "humidity_pct": 80.0,
     "total_trimp_garmin": 66.24,
@@ -339,7 +353,9 @@
     "trimp_difference_garmin_polar": 1.1,
     "trimp_difference_fitbit_polar": 1.8,
     "total_pace_buckets": 27,
-    "buckets_with_hr_divergence": 8
+    "buckets_with_hr_divergence": 8,
+    "garmin_vs_polar_worst_bucket_n": 24,
+    "fitbit_vs_polar_worst_bucket_n": 46
   },
   {
     "id": -1784858581,
@@ -378,7 +394,9 @@
     "fitbit_vs_polar_worst_bucket": null,
     "fitbit_vs_polar_gap_bpm": null,
     "fitbit_vs_polar_true_hr_bpm": null,
-    "avg_elevation_m": 9.0
+    "avg_elevation_m": 9.0,
+    "garmin_vs_polar_worst_bucket_n": null,
+    "fitbit_vs_polar_worst_bucket_n": null
   },
   {
     "id": 23697193172,
@@ -420,7 +438,9 @@
     "trimp_difference_fitbit_polar": null,
     "total_pace_buckets": 23,
     "buckets_with_hr_divergence": 17,
-    "avg_elevation_m": -2.3
+    "avg_elevation_m": -2.3,
+    "garmin_vs_polar_worst_bucket_n": null,
+    "fitbit_vs_polar_worst_bucket_n": null
   },
   {
     "id": 23684422366,
@@ -462,7 +482,9 @@
     "trimp_difference_fitbit_polar": null,
     "total_pace_buckets": 11,
     "buckets_with_hr_divergence": 4,
-    "avg_elevation_m": -2.2
+    "avg_elevation_m": -2.2,
+    "garmin_vs_polar_worst_bucket_n": null,
+    "fitbit_vs_polar_worst_bucket_n": null
   },
   {
     "id": 23672318504,
@@ -504,7 +526,9 @@
     "trimp_difference_fitbit_polar": null,
     "total_pace_buckets": 25,
     "buckets_with_hr_divergence": 15,
-    "avg_elevation_m": 7.1
+    "avg_elevation_m": 7.1,
+    "garmin_vs_polar_worst_bucket_n": null,
+    "fitbit_vs_polar_worst_bucket_n": null
   },
   {
     "id": 23657891755,
@@ -546,7 +570,9 @@
     "trimp_difference_fitbit_polar": null,
     "total_pace_buckets": 33,
     "buckets_with_hr_divergence": 23,
-    "avg_elevation_m": 0.7
+    "avg_elevation_m": 0.7,
+    "garmin_vs_polar_worst_bucket_n": null,
+    "fitbit_vs_polar_worst_bucket_n": null
   },
   {
     "id": 23634763296,
@@ -588,7 +614,9 @@
     "trimp_difference_fitbit_polar": null,
     "total_pace_buckets": 10,
     "buckets_with_hr_divergence": 3,
-    "avg_elevation_m": 1.3
+    "avg_elevation_m": 1.3,
+    "garmin_vs_polar_worst_bucket_n": null,
+    "fitbit_vs_polar_worst_bucket_n": null
   },
   {
     "id": 23610897035,
@@ -630,7 +658,9 @@
     "trimp_difference_fitbit_polar": null,
     "total_pace_buckets": 21,
     "buckets_with_hr_divergence": 6,
-    "avg_elevation_m": 0.8
+    "avg_elevation_m": 0.8,
+    "garmin_vs_polar_worst_bucket_n": null,
+    "fitbit_vs_polar_worst_bucket_n": null
   },
   {
     "id": 23573769885,
@@ -672,7 +702,9 @@
     "trimp_difference_fitbit_polar": null,
     "total_pace_buckets": 56,
     "buckets_with_hr_divergence": 26,
-    "avg_elevation_m": -1.9
+    "avg_elevation_m": -1.9,
+    "garmin_vs_polar_worst_bucket_n": null,
+    "fitbit_vs_polar_worst_bucket_n": null
   },
   {
     "id": 23562706570,
@@ -714,7 +746,9 @@
     "trimp_difference_fitbit_polar": null,
     "total_pace_buckets": 21,
     "buckets_with_hr_divergence": 5,
-    "avg_elevation_m": -0.4
+    "avg_elevation_m": -0.4,
+    "garmin_vs_polar_worst_bucket_n": null,
+    "fitbit_vs_polar_worst_bucket_n": null
   },
   {
     "id": 23513208518,
@@ -756,7 +790,9 @@
     "trimp_difference_fitbit_polar": null,
     "total_pace_buckets": 16,
     "buckets_with_hr_divergence": 7,
-    "avg_elevation_m": 1601.8
+    "avg_elevation_m": 1601.8,
+    "garmin_vs_polar_worst_bucket_n": null,
+    "fitbit_vs_polar_worst_bucket_n": null
   },
   {
     "id": 23492056327,
@@ -798,7 +834,9 @@
     "trimp_difference_fitbit_polar": null,
     "total_pace_buckets": 36,
     "buckets_with_hr_divergence": 10,
-    "avg_elevation_m": 1607.3
+    "avg_elevation_m": 1607.3,
+    "garmin_vs_polar_worst_bucket_n": null,
+    "fitbit_vs_polar_worst_bucket_n": null
   },
   {
     "id": 23479915333,
@@ -840,7 +878,9 @@
     "trimp_difference_fitbit_polar": null,
     "total_pace_buckets": 27,
     "buckets_with_hr_divergence": 17,
-    "avg_elevation_m": null
+    "avg_elevation_m": null,
+    "garmin_vs_polar_worst_bucket_n": null,
+    "fitbit_vs_polar_worst_bucket_n": null
   },
   {
     "id": 23444663302,
@@ -882,7 +922,9 @@
     "trimp_difference_fitbit_polar": null,
     "total_pace_buckets": 58,
     "buckets_with_hr_divergence": 20,
-    "avg_elevation_m": -0.2
+    "avg_elevation_m": -0.2,
+    "garmin_vs_polar_worst_bucket_n": null,
+    "fitbit_vs_polar_worst_bucket_n": null
   },
   {
     "id": 23331599739,
@@ -924,7 +966,9 @@
     "trimp_difference_fitbit_polar": null,
     "total_pace_buckets": 20,
     "buckets_with_hr_divergence": 4,
-    "avg_elevation_m": null
+    "avg_elevation_m": null,
+    "garmin_vs_polar_worst_bucket_n": null,
+    "fitbit_vs_polar_worst_bucket_n": null
   },
   {
     "id": 23321177969,
@@ -966,7 +1010,9 @@
     "trimp_difference_fitbit_polar": null,
     "total_pace_buckets": 26,
     "buckets_with_hr_divergence": 7,
-    "avg_elevation_m": 571.9
+    "avg_elevation_m": 571.9,
+    "garmin_vs_polar_worst_bucket_n": null,
+    "fitbit_vs_polar_worst_bucket_n": null
   },
   {
     "id": 23298691779,
@@ -1008,7 +1054,9 @@
     "trimp_difference_fitbit_polar": null,
     "total_pace_buckets": 26,
     "buckets_with_hr_divergence": 8,
-    "avg_elevation_m": 13.2
+    "avg_elevation_m": 13.2,
+    "garmin_vs_polar_worst_bucket_n": null,
+    "fitbit_vs_polar_worst_bucket_n": null
   },
   {
     "id": 23275481805,
@@ -1050,7 +1098,9 @@
     "trimp_difference_fitbit_polar": null,
     "total_pace_buckets": 18,
     "buckets_with_hr_divergence": 9,
-    "avg_elevation_m": -1.2
+    "avg_elevation_m": -1.2,
+    "garmin_vs_polar_worst_bucket_n": null,
+    "fitbit_vs_polar_worst_bucket_n": null
   },
   {
     "id": 23262511515,
@@ -1092,7 +1142,9 @@
     "trimp_difference_fitbit_polar": null,
     "total_pace_buckets": 20,
     "buckets_with_hr_divergence": 2,
-    "avg_elevation_m": 0.9
+    "avg_elevation_m": 0.9,
+    "garmin_vs_polar_worst_bucket_n": null,
+    "fitbit_vs_polar_worst_bucket_n": null
   },
   {
     "id": 23226403791,
@@ -1134,7 +1186,9 @@
     "trimp_difference_fitbit_polar": null,
     "total_pace_buckets": 54,
     "buckets_with_hr_divergence": 22,
-    "avg_elevation_m": -2.9
+    "avg_elevation_m": -2.9,
+    "garmin_vs_polar_worst_bucket_n": null,
+    "fitbit_vs_polar_worst_bucket_n": null
   },
   {
     "id": 23214939764,
@@ -1176,7 +1230,9 @@
     "trimp_difference_fitbit_polar": null,
     "total_pace_buckets": 25,
     "buckets_with_hr_divergence": 6,
-    "avg_elevation_m": 1.1
+    "avg_elevation_m": 1.1,
+    "garmin_vs_polar_worst_bucket_n": null,
+    "fitbit_vs_polar_worst_bucket_n": null
   },
   {
     "id": 23206149946,
@@ -1218,7 +1274,9 @@
     "trimp_difference_fitbit_polar": null,
     "total_pace_buckets": 14,
     "buckets_with_hr_divergence": 4,
-    "avg_elevation_m": 1625.3
+    "avg_elevation_m": 1625.3,
+    "garmin_vs_polar_worst_bucket_n": null,
+    "fitbit_vs_polar_worst_bucket_n": null
   },
   {
     "id": 23177128449,
@@ -1260,7 +1318,9 @@
     "trimp_difference_fitbit_polar": null,
     "total_pace_buckets": 29,
     "buckets_with_hr_divergence": 5,
-    "avg_elevation_m": 2.0
+    "avg_elevation_m": 2.0,
+    "garmin_vs_polar_worst_bucket_n": null,
+    "fitbit_vs_polar_worst_bucket_n": null
   },
   {
     "id": 23168405979,
@@ -1302,7 +1362,9 @@
     "trimp_difference_fitbit_polar": null,
     "total_pace_buckets": 33,
     "buckets_with_hr_divergence": 9,
-    "avg_elevation_m": 74.3
+    "avg_elevation_m": 74.3,
+    "garmin_vs_polar_worst_bucket_n": null,
+    "fitbit_vs_polar_worst_bucket_n": null
   },
   {
     "id": 23143863566,
@@ -1344,7 +1406,9 @@
     "trimp_difference_fitbit_polar": null,
     "total_pace_buckets": 11,
     "buckets_with_hr_divergence": 2,
-    "avg_elevation_m": -0.1
+    "avg_elevation_m": -0.1,
+    "garmin_vs_polar_worst_bucket_n": null,
+    "fitbit_vs_polar_worst_bucket_n": null
   },
   {
     "id": 23122758603,
@@ -1386,7 +1450,9 @@
     "trimp_difference_fitbit_polar": null,
     "total_pace_buckets": 33,
     "buckets_with_hr_divergence": 15,
-    "avg_elevation_m": -3.1
+    "avg_elevation_m": -3.1,
+    "garmin_vs_polar_worst_bucket_n": null,
+    "fitbit_vs_polar_worst_bucket_n": null
   },
   {
     "id": 23107688892,
@@ -1428,7 +1494,9 @@
     "trimp_difference_fitbit_polar": null,
     "total_pace_buckets": 15,
     "buckets_with_hr_divergence": 1,
-    "avg_elevation_m": -1.1
+    "avg_elevation_m": -1.1,
+    "garmin_vs_polar_worst_bucket_n": null,
+    "fitbit_vs_polar_worst_bucket_n": null
   },
   {
     "id": 23095903019,
@@ -1470,7 +1538,9 @@
     "trimp_difference_fitbit_polar": null,
     "total_pace_buckets": 25,
     "buckets_with_hr_divergence": 9,
-    "avg_elevation_m": -0.7
+    "avg_elevation_m": -0.7,
+    "garmin_vs_polar_worst_bucket_n": null,
+    "fitbit_vs_polar_worst_bucket_n": null
   },
   {
     "id": 23084380435,
@@ -1512,7 +1582,9 @@
     "trimp_difference_fitbit_polar": null,
     "total_pace_buckets": 22,
     "buckets_with_hr_divergence": 6,
-    "avg_elevation_m": -1.8
+    "avg_elevation_m": -1.8,
+    "garmin_vs_polar_worst_bucket_n": null,
+    "fitbit_vs_polar_worst_bucket_n": null
   },
   {
     "id": 23058741060,
@@ -1554,7 +1626,9 @@
     "trimp_difference_fitbit_polar": null,
     "total_pace_buckets": 27,
     "buckets_with_hr_divergence": 12,
-    "avg_elevation_m": 0.3
+    "avg_elevation_m": 0.3,
+    "garmin_vs_polar_worst_bucket_n": null,
+    "fitbit_vs_polar_worst_bucket_n": null
   },
   {
     "id": 23038189298,
@@ -1596,7 +1670,9 @@
     "trimp_difference_fitbit_polar": null,
     "total_pace_buckets": 26,
     "buckets_with_hr_divergence": 2,
-    "avg_elevation_m": 0.5
+    "avg_elevation_m": 0.5,
+    "garmin_vs_polar_worst_bucket_n": null,
+    "fitbit_vs_polar_worst_bucket_n": null
   },
   {
     "id": 23022491839,
@@ -1638,7 +1714,9 @@
     "trimp_difference_fitbit_polar": null,
     "total_pace_buckets": 52,
     "buckets_with_hr_divergence": 42,
-    "avg_elevation_m": 75.7
+    "avg_elevation_m": 75.7,
+    "garmin_vs_polar_worst_bucket_n": null,
+    "fitbit_vs_polar_worst_bucket_n": null
   },
   {
     "id": 23012188858,
@@ -1680,6 +1758,8 @@
     "trimp_difference_fitbit_polar": null,
     "total_pace_buckets": 19,
     "buckets_with_hr_divergence": 7,
-    "avg_elevation_m": -0.1
+    "avg_elevation_m": -0.1,
+    "garmin_vs_polar_worst_bucket_n": null,
+    "fitbit_vs_polar_worst_bucket_n": null
   }
 ]

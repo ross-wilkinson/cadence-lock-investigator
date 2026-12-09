@@ -21,6 +21,7 @@ distribution of HR values each device reported while running at that pace.
 Per the project's data-integrity rule: gaps (None) in the input series are
 skipped, never filled/estimated/interpolated.
 """
+from bisect import bisect_left
 from datetime import datetime
 import math
 import statistics
@@ -337,36 +338,63 @@ def _parse_offsets_seconds(time_series: list) -> list[float]:
     return [(t - t0).total_seconds() for t in parsed]
 
 
+def _nearest_speed_within_window(
+    target_offset: float,
+    speed_offsets: list[float],
+    speed_values: list[float],
+    max_delta_seconds: float,
+) -> float | None:
+    """Returns the speed_mps value whose timestamp offset is closest to
+    target_offset within +/- max_delta_seconds, or None if none exists."""
+    if not speed_offsets:
+        return None
+    idx = bisect_left(speed_offsets, target_offset)
+    best_speed = None
+    best_delta = max_delta_seconds + 1e-9
+    for cand in (idx - 1, idx):
+        if 0 <= cand < len(speed_offsets):
+            delta = abs(speed_offsets[cand] - target_offset)
+            if delta <= best_delta:
+                best_delta = delta
+                best_speed = speed_values[cand]
+    return best_speed if best_delta <= max_delta_seconds else None
+
+
 def filtered_worst_pace_divergence_vs_reference(
     time_series: list,
     speed_mps: list,
     device_hr: list,
     reference_hr: list,
-    startup_exclude_seconds: float = 60.0,
+    startup_exclude_seconds: float = 15.0,
+    speed_align_tolerance_seconds: float = 2.0,
     min_pace_sec_per_km: float = 150.0,
     max_pace_sec_per_km: float = 600.0,
     min_reference_hr_bpm: float = 90.0,
     max_reference_hr_bpm: float = 215.0,
-    min_paired_samples: int = 30,
+    disagreement_threshold_bpm: float = 10.0,
+    min_disagreement_samples: int = 5,
     bucket_width_min_per_km: float = 0.5,
 ) -> dict | None:
-    """Spike-free paired-sample pace-divergence analysis against a reference
-    strap (Polar H10).
+    """Disagreement-second effort-context analysis against a reference strap
+    (Polar H10).
 
-    Filters per-second paired samples (speed_mps[i], device_hr[i],
-    reference_hr[i] all simultaneously non-null and finite) to exclude:
-      - initial GPS/HR startup transient (first `startup_exclude_seconds`
-        after GPS speed recording begins),
-      - non-running paces outside [min_pace_sec_per_km, max_pace_sec_per_km]
-        (default 2:30/km to 10:00/km),
-      - physiologically invalid reference HR outside
-        [min_reference_hr_bpm, max_reference_hr_bpm] (default 90-215 bpm),
-      - 30 s pace bins with fewer than `min_paired_samples` simultaneous
-        valid pairs (default 30).
+    Filters paired (device_hr[i], reference_hr[i]) samples to:
+      - offset >= first_speed_offset + startup_exclude_seconds (default 15 s,
+        rejecting GPS lock acquisition glitches while preserving early-run
+        cadence lock),
+      - valid Polar HR in [min_reference_hr_bpm, max_reference_hr_bpm]
+        (default 90-215 bpm),
+      - |device_hr - reference_hr| >= disagreement_threshold_bpm (default 10 bpm),
+      - nearest valid GPS speed_mps within +/- speed_align_tolerance_seconds
+        (default 2.0 s) falling in genuine moving running pace
+        [min_pace_sec_per_km, max_pace_sec_per_km] (default 2:30-10:00/km).
 
-    Selects the qualifying pace bucket with the largest |mean(device - ref)|
-    gap. Returns None if no bucket qualifies (e.g. 2-way run with no Polar
-    stream).
+    Requires at least `min_disagreement_samples` (default 5) qualified running
+    disagreement seconds in the run. Picks the modal 30 s pace bucket (most
+    disagreement seconds; tie-break by highest MAE) and returns its MAE,
+    signed/median gap, modal sample count `n`, total qualified `total_n`, and
+    reference Polar mean/median HR. Returns None if fewer than
+    `min_disagreement_samples` qualify (or on 2-way runs with no Polar data).
     """
     if not time_series or not speed_mps or not device_hr or not reference_hr:
         return None
@@ -376,28 +404,39 @@ def filtered_worst_pace_divergence_vs_reference(
     n_samples = min(len(time_series), len(speed_mps), len(device_hr), len(reference_hr))
     offsets = _parse_offsets_seconds(time_series[:n_samples])
 
-    first_speed_offset = next(
-        (offsets[i] for i in range(n_samples) if speed_mps[i] is not None),
-        None,
-    )
-    if first_speed_offset is None:
+    speed_offsets: list[float] = []
+    speed_values: list[float] = []
+    for i in range(n_samples):
+        spd = speed_mps[i]
+        if spd is not None and not math.isnan(spd):
+            speed_offsets.append(offsets[i])
+            speed_values.append(float(spd))
+    if not speed_offsets:
         return None
-    cutoff_offset = max(startup_exclude_seconds, first_speed_offset + startup_exclude_seconds)
+
+    cutoff_offset = speed_offsets[0] + startup_exclude_seconds
 
     buckets: dict[str, list[tuple[float, float]]] = {}
+    total_qualified = 0
     for i in range(n_samples):
-        if offsets[i] < cutoff_offset:
+        t_off = offsets[i]
+        if t_off < cutoff_offset:
             continue
-        spd = speed_mps[i]
         d_hr = device_hr[i]
         r_hr = reference_hr[i]
-        if spd is None or d_hr is None or r_hr is None:
+        if d_hr is None or r_hr is None:
             continue
-        if math.isnan(spd) or math.isnan(d_hr) or math.isnan(r_hr):
-            continue
-        if spd <= 0 or d_hr <= 0:
+        if math.isnan(d_hr) or math.isnan(r_hr) or d_hr <= 0:
             continue
         if not (min_reference_hr_bpm <= r_hr <= max_reference_hr_bpm):
+            continue
+        if abs(d_hr - r_hr) < disagreement_threshold_bpm:
+            continue
+
+        spd = _nearest_speed_within_window(
+            t_off, speed_offsets, speed_values, speed_align_tolerance_seconds
+        )
+        if spd is None or spd <= 0:
             continue
         pace_sec = 1000.0 / spd
         if not (min_pace_sec_per_km <= pace_sec <= max_pace_sec_per_km):
@@ -405,33 +444,31 @@ def filtered_worst_pace_divergence_vs_reference(
         label = pace_bucket_label(spd, bucket_width_min_per_km)
         if label is not None:
             buckets.setdefault(label, []).append((float(d_hr), float(r_hr)))
+            total_qualified += 1
 
-    qualifying = {b: pairs for b, pairs in buckets.items() if len(pairs) >= min_paired_samples}
-    if not qualifying:
+    if total_qualified < min_disagreement_samples or not buckets:
         return None
 
-    worst_bucket = None
-    worst_abs_gap = -1.0
-    worst_summary = None
-    for bucket, pairs in qualifying.items():
-        diffs = [d - r for d, r in pairs]
-        refs = [r for _, r in pairs]
-        mean_diff = sum(diffs) / len(diffs)
-        abs_gap = abs(mean_diff)
-        if abs_gap > worst_abs_gap:
-            worst_abs_gap = abs_gap
-            worst_bucket = bucket
-            worst_summary = {
-                "bucket": bucket,
-                "n": len(pairs),
-                "gap_bpm": round(abs_gap, 1),
-                "signed_gap_bpm": round(mean_diff, 1),
-                "median_gap_bpm": round(statistics.median(diffs), 1),
-                "reference_mean_bpm": round(sum(refs) / len(refs), 1),
-                "reference_median_bpm": round(statistics.median(refs), 1),
-            }
+    def _bucket_rank(item):
+        bucket_label, pairs = item
+        mae = sum(abs(d - r) for d, r in pairs) / len(pairs)
+        return (len(pairs), mae, bucket_label)
 
-    return worst_summary
+    worst_bucket, pairs = max(buckets.items(), key=_bucket_rank)
+    abs_diffs = [abs(d - r) for d, r in pairs]
+    signed_diffs = [d - r for d, r in pairs]
+    refs = [r for _, r in pairs]
+
+    return {
+        "bucket": worst_bucket,
+        "n": len(pairs),
+        "total_n": total_qualified,
+        "gap_bpm": round(sum(abs_diffs) / len(abs_diffs), 1),
+        "signed_gap_bpm": round(sum(signed_diffs) / len(signed_diffs), 1),
+        "median_gap_bpm": round(statistics.median(signed_diffs), 1),
+        "reference_mean_bpm": round(sum(refs) / len(refs), 1),
+        "reference_median_bpm": round(statistics.median(refs), 1),
+    }
 
 
 # Objective #3, Phase 2: per-second cadence-lock scoring.

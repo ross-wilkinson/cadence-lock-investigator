@@ -928,7 +928,7 @@
                             <table class="dashboardTable" id="dashboardEffort"></table>
                         </div>
                         <p class="dashboardCaveat" style="margin:0;">
-                            Spike-filtered running samples only: excludes first 60&nbsp;s startup, paces outside 2:30&ndash;10:00/km, Polar&nbsp;H10 HR outside 90&ndash;215&nbsp;bpm, and 30&nbsp;s bins with fewer than 30 paired seconds.
+                            Computed on moving running seconds (2:30&ndash;10:00/km, Polar&nbsp;H10 90&ndash;215&nbsp;bpm, excluding first 15&nbsp;s of GPS lock) where wrist HR diverged from Polar&nbsp;H10 by &ge;10&nbsp;bpm.
                         </p>
                     </div>
 
@@ -1429,10 +1429,11 @@
                 return span;
             }
 
-            // Spike-filtered running effort context for ONE device across its
-            // positively-flagged 3-way runs, using only that device's own
-            // filtered vs-Polar fields (2:30-10:00/km, startup >= 60 s excluded,
-            // Polar HR 90-215 bpm, >= 30 paired seconds per 30 s bucket).
+            // Disagreement-second running effort context for ONE device across
+            // its positively-flagged 3-way runs, using that device's filtered
+            // vs-Polar fields (|error| >= 10 bpm, first 15 s after GPS start
+            // excluded, +/-2 s GPS alignment, 2:30-10:00/km, Polar HR
+            // 90-215 bpm, >= 5 qualified running disagreement seconds).
             function effortRunningStats(positiveRuns, deviceKey) {
                 const runs = positiveRuns.filter(run => Boolean(run[`${deviceKey}_vs_polar_worst_bucket`]));
                 const paceMode = modeOf(runs.map(run => run[`${deviceKey}_vs_polar_worst_bucket`]).filter(Boolean));
@@ -2037,7 +2038,7 @@
 
                 const thead = document.createElement('thead');
                 const headRow = document.createElement('tr');
-                ['Device', 'Effort', 'Most Common Running Pace', 'Avg HR Error vs Polar', 'Most Common True HR'].forEach(label => {
+                ['Device', 'Effort', 'Most Common Running Pace', 'Avg Error (≥10 bpm events)', 'Most Common True HR'].forEach(label => {
                     const th = document.createElement('th');
                     th.scope = 'col';
                     th.appendChild(document.createTextNode(label));
