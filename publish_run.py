@@ -244,15 +244,18 @@ def _summarize(payload: dict, garmin_flags: list[str], fitbit_flags: list[str], 
     fitbit_coverage_pct = _coverage_pct(len(fitbit_values), elapsed_seconds)
     polar_coverage_pct = _coverage_pct(len(polar_values), elapsed_seconds)
 
-    # Objective #9 (Part B): per-device pace-divergence directly against
-    # Polar H10 (the actual reference device), replacing the Garmin-vs-
-    # Fitbit heuristic (worst_pace_divergence / _non_suspect_true_hr in
-    # recompute_dashboard_stats.py) wherever real Polar data exists - Polar's
-    # own mean at the worst bucket IS the true HR, no heuristic needed. All
-    # six fields stay None on 2-way runs (no Polar data -> no shared bucket).
-    pace_hr_distribution = pace_hr_distribution or {}
-    garmin_vs_polar = analysis.worst_pace_divergence_vs_reference(pace_hr_distribution, "garmin")
-    fitbit_vs_polar = analysis.worst_pace_divergence_vs_reference(pace_hr_distribution, "fitbit")
+    # Objective #9 (Part B): spike-free paired-sample pace-divergence directly
+    # against Polar H10 (excluding startup transient, non-running paces, invalid
+    # Polar HR, and low-sample pace bins). All six fields stay None on 2-way runs.
+    time_series = payload.get("time") or []
+    speed_mps = payload.get("speed_mps") or []
+    polar_hr = payload.get("polar_hr") or []
+    garmin_vs_polar = analysis.filtered_worst_pace_divergence_vs_reference(
+        time_series, speed_mps, payload.get("garmin_hr") or [], polar_hr
+    )
+    fitbit_vs_polar = analysis.filtered_worst_pace_divergence_vs_reference(
+        time_series, speed_mps, payload.get("fitbit_hr") or [], polar_hr
+    )
 
     return {
         "id": payload["activity_id"],

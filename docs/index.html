@@ -923,9 +923,19 @@
                     </div>
 
                     <div class="dashboardBlock">
-                        <h3 class="dashboardBlockHeading">3-Way Polar H10 Reference Runs</h3>
+                        <h3 class="dashboardBlockHeading">Effort Context for Suspected Runs</h3>
                         <div class="dashboardTableWrap">
                             <table class="dashboardTable" id="dashboardEffort"></table>
+                        </div>
+                        <p class="dashboardCaveat" style="margin:0;">
+                            Spike-filtered running samples only: excludes first 60&nbsp;s startup, paces outside 2:30&ndash;10:00/km, Polar&nbsp;H10 HR outside 90&ndash;215&nbsp;bpm, and 30&nbsp;s bins with fewer than 30 paired seconds.
+                        </p>
+                    </div>
+
+                    <div class="dashboardBlock">
+                        <h3 class="dashboardBlockHeading">3-Way Polar H10 Reference Runs</h3>
+                        <div class="dashboardTableWrap">
+                            <table class="dashboardTable" id="dashboardThreeWayRuns"></table>
                         </div>
                         <details class="collapsibleSection">
                             <summary>Methodology &amp; scope notes</summary>
@@ -1419,6 +1429,26 @@
                 return span;
             }
 
+            // Spike-filtered running effort context for ONE device across its
+            // positively-flagged 3-way runs, using only that device's own
+            // filtered vs-Polar fields (2:30-10:00/km, startup >= 60 s excluded,
+            // Polar HR 90-215 bpm, >= 30 paired seconds per 30 s bucket).
+            function effortRunningStats(positiveRuns, deviceKey) {
+                const runs = positiveRuns.filter(run => Boolean(run[`${deviceKey}_vs_polar_worst_bucket`]));
+                const paceMode = modeOf(runs.map(run => run[`${deviceKey}_vs_polar_worst_bucket`]).filter(Boolean));
+                const gaps = runs.map(run => run[`${deviceKey}_vs_polar_gap_bpm`]).filter(isNum);
+                // Polar's own recorded mean HR in that bucket - a real reading
+                // from the reference strap, not a "the other wrist device was
+                // probably right" proxy.
+                const trueHrMode = modeOf(runs.map(run => run[`${deviceKey}_vs_polar_true_hr_bpm`]).filter(isNum).map(bpmBucketLabel));
+                return {
+                    runCount: runs.length,
+                    mostCommonPaceBucket: paceMode ? paceMode.value : null,
+                    avgHrErrorBpm: meanOf(gaps),
+                    mostCommonTrueHrBucket: trueHrMode ? trueHrMode.value : null,
+                };
+            }
+
             // Effort context for ONE device x ONE locomotion cell, using only
             // that device's own vs-Polar fields. The walking/running split is
             // driven by the device's own worst-disagreement bucket, so the two
@@ -1489,10 +1519,7 @@
                         .filter(hz => isNum(hz) && hz > 0);
                     const named = threeWayRuns.find(run => run[`${device.key}_device_name`]);
 
-                    const effort = {};
-                    for (const locomotion of LOCOMOTIONS) {
-                        effort[locomotion.key] = effortCellStats(positiveRuns, device.key, locomotion.key);
-                    }
+                    const effort = effortRunningStats(positiveRuns, device.key);
 
                     return {
                         key: device.key,
@@ -1999,8 +2026,64 @@
                 });
             }
 
-            function renderDashboardEffort(model, manifest) {
+            function renderDashboardEffort(model) {
                 const table = document.getElementById('dashboardEffort');
+                table.innerHTML = '';
+
+                if (!model.totalThreeWay) {
+                    table.appendChild(buildEmptyNote('No 3-way runs yet — publish a run with a Polar H10 reference to populate effort context.'));
+                    return;
+                }
+
+                const thead = document.createElement('thead');
+                const headRow = document.createElement('tr');
+                ['Device', 'Effort', 'Most Common Running Pace', 'Avg HR Error vs Polar', 'Most Common True HR'].forEach(label => {
+                    const th = document.createElement('th');
+                    th.scope = 'col';
+                    th.appendChild(document.createTextNode(label));
+                    headRow.appendChild(th);
+                });
+                thead.appendChild(headRow);
+                table.appendChild(thead);
+
+                const tbody = document.createElement('tbody');
+                model.devices.forEach((device, index) => {
+                    const cell = device.effort;
+                    const row = document.createElement('tr');
+                    if (index === 0) row.className = 'groupStart';
+
+                    const th = document.createElement('th');
+                    th.scope = 'row';
+                    const inner = document.createElement('span');
+                    inner.className = `deviceCell ${device.className}`;
+                    inner.appendChild(buildDeviceChip(device.className));
+                    inner.appendChild(document.createTextNode(device.label));
+                    th.appendChild(inner);
+                    row.appendChild(th);
+
+                    const effortCell = document.createElement('td');
+                    effortCell.appendChild(document.createTextNode(
+                        `Running (${pluralRuns(cell.runCount)})`
+                    ));
+                    row.appendChild(effortCell);
+
+                    [
+                        cell.mostCommonPaceBucket || '—',
+                        formatBpm(cell.avgHrErrorBpm),
+                        cell.mostCommonTrueHrBucket || '—',
+                    ].forEach(value => {
+                        const td = document.createElement('td');
+                        td.appendChild(document.createTextNode(value));
+                        row.appendChild(td);
+                    });
+
+                    tbody.appendChild(row);
+                });
+                table.appendChild(tbody);
+            }
+
+            function renderDashboardThreeWayRuns(manifest) {
+                const table = document.getElementById('dashboardThreeWayRuns');
                 table.innerHTML = '';
 
                 const threeWay = (manifest || []).filter((r) => Boolean(r.polar_device_name));
@@ -2082,7 +2165,8 @@
                 renderDashboardTrimp(model);
                 renderDashboardTrend(model);
                 renderDashboardCoverage(model);
-                renderDashboardEffort(model, manifest);
+                renderDashboardEffort(model);
+                renderDashboardThreeWayRuns(manifest);
 
                 section.classList.add('visible');
             }

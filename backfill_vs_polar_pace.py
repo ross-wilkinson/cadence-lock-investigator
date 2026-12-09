@@ -34,23 +34,30 @@ never be touched by an automated recompute (same check used by
 recompute_dashboard_stats.py, backfill_coverage.py, and this session's
 earlier TRIMP migration).
 """
+from collections import Counter
 import json
+import math
 import os
 
 import analysis
-import publish_run
 
-DOCS_DATA_DIR = publish_run.DOCS_DATA_DIR
+DOCS_DATA_DIR = os.path.join("docs", "data")
 INDEX_PATH = os.path.join(DOCS_DATA_DIR, "index.json")
 
 
-def _vs_polar_fields_for_payload(payload: dict) -> dict:
-    pace_hr_distribution = payload.get("pace_hr_distribution") or {}
+def _vs_polar_fields_for_payload(payload: dict) -> tuple[dict, dict]:
+    time_series = payload.get("time") or []
+    speed_mps = payload.get("speed_mps") or []
+    polar_hr = payload.get("polar_hr") or []
 
-    garmin_vs_polar = analysis.worst_pace_divergence_vs_reference(pace_hr_distribution, "garmin")
-    fitbit_vs_polar = analysis.worst_pace_divergence_vs_reference(pace_hr_distribution, "fitbit")
+    garmin_vs_polar = analysis.filtered_worst_pace_divergence_vs_reference(
+        time_series, speed_mps, payload.get("garmin_hr") or [], polar_hr
+    )
+    fitbit_vs_polar = analysis.filtered_worst_pace_divergence_vs_reference(
+        time_series, speed_mps, payload.get("fitbit_hr") or [], polar_hr
+    )
 
-    return {
+    fields = {
         "garmin_vs_polar_worst_bucket": garmin_vs_polar["bucket"] if garmin_vs_polar else None,
         "garmin_vs_polar_gap_bpm": garmin_vs_polar["gap_bpm"] if garmin_vs_polar else None,
         "garmin_vs_polar_true_hr_bpm": garmin_vs_polar["reference_mean_bpm"] if garmin_vs_polar else None,
@@ -58,6 +65,16 @@ def _vs_polar_fields_for_payload(payload: dict) -> dict:
         "fitbit_vs_polar_gap_bpm": fitbit_vs_polar["gap_bpm"] if fitbit_vs_polar else None,
         "fitbit_vs_polar_true_hr_bpm": fitbit_vs_polar["reference_mean_bpm"] if fitbit_vs_polar else None,
     }
+    return fields, {"garmin": garmin_vs_polar, "fitbit": fitbit_vs_polar}
+
+
+def _bpm_band(bpm: float) -> str:
+    lower = int(math.floor(bpm / 10.0) * 10)
+    return f"{lower}-{lower + 10} bpm"
+
+
+def _is_positive(flags: list | None) -> bool:
+    return any(isinstance(f, str) and f.startswith("positive") for f in (flags or []))
 
 
 def main():
@@ -68,6 +85,7 @@ def main():
 
     updated = 0
     missing_run_json = []
+    polar_rows = []
 
     for run in manifest:
         activity_id = run["id"]
@@ -85,8 +103,11 @@ def main():
         with open(run_path, "r") as f:
             payload = json.load(f)
 
-        run.update(_vs_polar_fields_for_payload(payload))
+        fields, details = _vs_polar_fields_for_payload(payload)
+        run.update(fields)
         updated += 1
+        if run.get("polar_device_name"):
+            polar_rows.append((run, details))
 
     flags_after = {run["id"]: (run.get("garmin_flags"), run.get("fitbit_flags")) for run in manifest}
     mismatches = [
@@ -107,6 +128,36 @@ def main():
         print(f"Flag mismatches: {mismatches}")
     else:
         print("Flag mismatches: NONE - all flags preserved")
+
+    if polar_rows:
+        print("\nFiltered Polar H10 Reference Runs (startup>=60s, pace 2:30-10:00/km, Polar HR 90-215 bpm, n>=30):")
+        for run, details in polar_rows:
+            date_str = (run.get("start") or "")[:10]
+            print(f"  {date_str} ({run['id']}) | G_flags={run.get('garmin_flags')} | F_flags={run.get('fitbit_flags')}")
+            for dev in ("garmin", "fitbit"):
+                d = details[dev]
+                if d:
+                    print(
+                        f"    {dev:6s}: {d['bucket']:12s} n={d['n']:4d} | "
+                        f"mean_gap={d['gap_bpm']:4.1f} (signed={d['signed_gap_bpm']:+5.1f}, med={d['median_gap_bpm']:+5.1f}) bpm | "
+                        f"Polar true HR mean={d['reference_mean_bpm']:5.1f}, med={d['reference_median_bpm']:5.1f} bpm"
+                    )
+                else:
+                    print(f"    {dev:6s}: NONE")
+
+        print("\nOverall Suspected Breakdown (Filtered Running):")
+        for dev in ("garmin", "fitbit"):
+            sus = [(run, details[dev]) for run, details in polar_rows if _is_positive(run.get(f"{dev}_flags")) and details[dev]]
+            paces = [d["bucket"] for _, d in sus]
+            hr_bands = [_bpm_band(d["reference_mean_bpm"]) for _, d in sus]
+            gaps = [d["gap_bpm"] for _, d in sus]
+            pace_mode = Counter(paces).most_common(1)[0] if paces else None
+            hr_mode = Counter(hr_bands).most_common(1)[0] if hr_bands else None
+            avg_gap = sum(gaps) / len(gaps) if gaps else None
+            print(
+                f"  {dev:6s} ({len(sus)} suspected runs): "
+                f"most_common_pace={pace_mode}, avg_gap={avg_gap:.1f} bpm, most_common_true_hr={hr_mode}"
+            )
 
 
 if __name__ == "__main__":
