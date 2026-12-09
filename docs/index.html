@@ -328,11 +328,10 @@
             .weekHeading:first-child { margin-top: 0; }
 
             a.runCard {
-                display: flex;
+                display: grid;
+                grid-template-columns: minmax(175px, 1.05fr) minmax(280px, 1.35fr) minmax(240px, 1.2fr);
                 align-items: center;
-                justify-content: space-between;
-                gap: 18px;
-                flex-wrap: wrap;
+                gap: 16px;
                 background: var(--surface-1);
                 border: 1px solid var(--border);
                 border-radius: 18px;
@@ -345,15 +344,15 @@
             a.runCard:hover { border-color: var(--baseline); transform: translateY(-1px); }
             a.runCard:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-            .runCard .runMeta { display: flex; flex-direction: column; gap: 2px; min-width: 175px; }
+            .runCard .runMeta { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
             .runCard .runDate { font-size: 15px; font-weight: 600; letter-spacing: -0.01em; color: var(--text-primary); }
             .runCard .runDuration { font-size: 13px; color: var(--text-secondary); }
             .runCard .runWeather { font-size: 12px; color: var(--text-muted); }
 
-            .runCard .runStats { display: flex; gap: 24px; flex-wrap: wrap; }
-            .runStat { display: flex; flex-direction: column; gap: 2px; min-width: 92px; }
-            .runStat .statLabel { font-size: 11px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em; }
-            .runStat .statValue { font-size: 14px; font-weight: 500; color: var(--text-primary); font-variant-numeric: tabular-nums; }
+            .runCard .runStats { display: flex; gap: 12px 20px; flex-wrap: wrap; min-width: 0; }
+            .runStat { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+            .runStat .statLabel { font-size: 11px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em; white-space: nowrap; }
+            .runStat .statValue { font-size: 14px; font-weight: 500; color: var(--text-primary); font-variant-numeric: tabular-nums; white-space: nowrap; }
 
             .badge {
                 font-size: 11px;
@@ -368,7 +367,20 @@
             .badge-unreviewed { background: var(--surface-2); color: var(--text-muted); }
             .badge-reference { background: var(--badge-polar-bg); color: var(--series-polar); }
 
-            .runCard .runBadges { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+            .runCard .runBadges {
+                display: flex;
+                flex-direction: column;
+                align-items: flex-end;
+                justify-self: end;
+                gap: 6px;
+                max-width: 100%;
+            }
+            .runCard .badge {
+                white-space: normal;
+                text-align: right;
+                max-width: 100%;
+                line-height: 1.25;
+            }
 
             #emptyState { font-size: 14px; color: var(--text-secondary); text-align: center; padding: 36px 0; display: none; }
 
@@ -785,6 +797,21 @@
             @media (max-width: 820px) {
                 .heroKpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
                 .bentoGrid2 { grid-template-columns: 1fr; }
+                a.runCard {
+                    grid-template-columns: 1fr;
+                    align-items: stretch;
+                    gap: 12px;
+                }
+                .runCard .runBadges {
+                    justify-self: start;
+                    flex-direction: row;
+                    flex-wrap: wrap;
+                    align-items: flex-start;
+                }
+                .runCard .badge {
+                    text-align: center;
+                    border-radius: 12px;
+                }
             }
             @media (max-width: 640px) {
                 .topNavInner { padding: 0 16px; }
@@ -793,42 +820,18 @@
                 #subtitle { font-size: 15px; }
 
                 a.runCard {
-                    flex-direction: column;
-                    align-items: stretch;
                     gap: 10px;
                     padding: 14px 16px;
                 }
-                .runCard .runMeta { min-width: 0; }
                 .runCard .runDate { font-size: 16px; }
                 .runCard .runDuration { font-size: 13px; }
 
-                .runCard .runStats { gap: 16px 20px; }
-                .runStat { min-width: 76px; }
+                .runCard .runStats { gap: 14px 20px; }
                 .runStat .statValue { font-size: 14px; }
 
-                /* Badges read better as a left-aligned wrapping row under the
-                   stats on a single-column card than as the desktop's
-                   right-aligned vertical stack, which would otherwise look
-                   oddly indented once the card is full-width. flex-wrap is
-                   load-bearing here (easy to miss): without it, multiple
-                   badges try to stay on one unbroken row and overflow past
-                   the card's edge instead of dropping to a new line. */
-                .runCard .runBadges {
-                    flex-direction: row;
-                    flex-wrap: wrap;
-                    align-items: flex-start;
-                }
                 .badge {
                     font-size: 12px;
                     padding: 4px 10px;
-                    /* A single badge's own text (e.g. "Garmin Instinct 2X
-                       Solar: Suspected Cadence Lock") can be wider than the
-                       whole card on a narrow phone - flex-wrap only wraps
-                       multiple badges onto new lines, it can't shrink one
-                       badge that's individually too wide. Letting the text
-                       itself wrap (instead of the desktop's single-line
-                       nowrap pill) is what actually keeps it inside the
-                       card's bounds. */
                     white-space: normal;
                     max-width: 100%;
                     border-radius: 12px;
@@ -914,11 +917,16 @@
             border-top: 1px solid var(--border);
             display: flex;
             flex-wrap: wrap;
+            align-items: stretch;
             gap: 10px 12px;
+          }
+          .siteFooterLinks li {
+            display: flex;
           }
           .siteFooterLinks a {
             display: inline-flex;
             align-items: center;
+            height: 100%;
             gap: 8px;
             padding: 6px 12px 6px 8px;
             border-radius: 11px;
@@ -2461,10 +2469,7 @@
                         <a href="https://ross-wilkinson.github.io/" target="_blank" rel="noreferrer">
                             <svg class="siteFooterIcon" viewBox="0 0 32 32" aria-hidden="true">
                                 <rect width="32" height="32" rx="8" fill="#1D1D1F"/>
-                                <rect x="7" y="7" width="8" height="8" rx="2" fill="#F5F5F7"/>
-                                <rect x="17" y="7" width="8" height="8" rx="2" fill="#2997FF"/>
-                                <rect x="7" y="17" width="8" height="8" rx="2" fill="#30D158"/>
-                                <rect x="17" y="17" width="8" height="8" rx="2" fill="#FF9F0A"/>
+                                <path d="M6 17h4.5l2.5-6 4 11 3-7 2 2H26" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
                             </svg>
                             <span>Portfolio</span>
                         </a>
