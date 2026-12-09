@@ -774,15 +774,63 @@
             }
         </style>
         <style>
-          .other-projects-panel { margin-top: 12px; padding: 24px 26px; border: 1px solid var(--border); border-radius: 22px; background: var(--surface-1); box-shadow: var(--shadow-card); }
-          .other-projects-panel h2 { margin: 0 0 6px; font-size: 17px; font-weight: 600; color: var(--text-primary); }
-          .other-projects-panel p { margin: 0 0 14px; font-size: 14px; color: var(--text-secondary); }
-          .other-projects-panel p a { color: var(--accent); text-decoration: none; font-weight: 500; }
-          .other-projects-panel p a:hover { text-decoration: underline; }
-          .other-projects-grid { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px; }
-          .other-projects-grid a { display: block; padding: 12px 14px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface-2); text-decoration: none; color: var(--text-primary); font-size: 13px; font-weight: 600; transition: border-color 0.16s ease; }
-          .other-projects-grid a span { display: block; margin-top: 3px; font-size: 12px; font-weight: 400; color: var(--text-secondary); }
-          .other-projects-grid a:hover { border-color: var(--accent); color: var(--accent); }
+          .siteFooter {
+            margin-top: 40px;
+            border-top: 1px solid var(--border);
+            background: var(--surface-1);
+          }
+          .siteFooterInner {
+            max-width: 1120px;
+            margin: 0 auto;
+            padding: 36px 24px 48px;
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+          }
+          .siteFooterHead {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 8px 20px;
+          }
+          .siteFooterTitle {
+            margin: 0;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-primary);
+          }
+          .siteFooterMeta {
+            margin: 0;
+            font-size: 12px;
+            color: var(--text-muted);
+          }
+          .siteFooterMeta a {
+            color: var(--accent);
+            text-decoration: none;
+            font-weight: 500;
+          }
+          .siteFooterMeta a:hover { text-decoration: underline; }
+          .siteFooterLinks {
+            list-style: none;
+            padding: 14px 0 0;
+            margin: 0;
+            border-top: 1px solid var(--border);
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px 24px;
+          }
+          .siteFooterLinks a {
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            text-decoration: none;
+            transition: color 0.15s ease;
+          }
+          .siteFooterLinks a:hover { color: var(--accent); }
+          @media (max-width: 640px) {
+            .siteFooterInner { padding: 28px 16px 36px; }
+          }
         </style>
     </head>
     <body>
@@ -829,9 +877,9 @@
                     <span class="kpiSub">Runs with cadence lock, lag, or blunders</span>
                 </div>
                 <div class="kpiCard">
-                    <span class="kpiLabel" style="color:var(--badge-negative);">Missing Data</span>
-                    <span class="kpiVal">Gaps</span>
-                    <span class="kpiSub">Never interpolated (connectgaps: false)</span>
+                    <span class="kpiLabel" style="color:var(--badge-negative);">Total Recorded Time</span>
+                    <span class="kpiVal" id="kpiTotalHours">&mdash;</span>
+                    <span class="kpiSub">Raw 1 Hz telemetry · dropouts never filled</span>
                 </div>
             </section>
 
@@ -875,18 +923,17 @@
                     </div>
 
                     <div class="dashboardBlock">
-                        <h3 class="dashboardBlockHeading">Effort Context for Suspected Runs</h3>
+                        <h3 class="dashboardBlockHeading">3-Way Polar H10 Reference Runs</h3>
                         <div class="dashboardTableWrap">
                             <table class="dashboardTable" id="dashboardEffort"></table>
                         </div>
                         <details class="collapsibleSection">
                             <summary>Methodology &amp; scope notes</summary>
                             <div id="dashboardCaveat" class="dashboardCaveat" style="border-top:none;padding-top:4px;line-height:1.55;">
-                                Every number in this summary covers 3-way runs only (a wrist device plus a Polar H10 chest-strap
-                                reference); 2-way runs appear in the Activity Log below. Measured median HR sampling rate is reported
-                                alongside delivered share against a 1&nbsp;Hz yardstick so dropout stays visible. Effort context splits
-                                walking vs. running at 8:00 min/km applied to each device's worst-disagreement pace bucket, and
-                                &ldquo;most common true HR&rdquo; is the Polar H10's recorded mean HR in that bucket.
+                                Every aggregate in this summary covers 3-way runs only (Garmin and Fitbit wrist sensors
+                                recorded simultaneously with a Polar H10 ECG chest strap); 2-way runs appear in the Activity Log below.
+                                Measured median HR sampling rate is shown alongside delivered share against a 1&nbsp;Hz baseline so
+                                dropout stays visible. Missing sensor seconds are never interpolated (<code>connectgaps: false</code>).
                             </div>
                         </details>
                     </div>
@@ -1952,13 +1999,19 @@
                 });
             }
 
-            function renderDashboardEffort(model) {
+            function renderDashboardEffort(model, manifest) {
                 const table = document.getElementById('dashboardEffort');
                 table.innerHTML = '';
 
+                const threeWay = (manifest || []).filter((r) => Boolean(r.polar_device_name));
+                if (!threeWay.length) {
+                    table.appendChild(buildEmptyNote('No 3-way Polar H10 runs published yet.'));
+                    return;
+                }
+
                 const thead = document.createElement('thead');
                 const headRow = document.createElement('tr');
-                ['Device', 'Effort', 'Most Common Pace', 'Avg HR Error vs Polar', 'Most Common True HR'].forEach(label => {
+                ['Run', 'Duration', 'Polar H10 Mean HR', 'Garmin Mean HR (TRIMP Δ)', 'Fitbit Mean HR (TRIMP Δ)', 'Review'].forEach(label => {
                     const th = document.createElement('th');
                     th.scope = 'col';
                     th.appendChild(document.createTextNode(label));
@@ -1967,46 +2020,49 @@
                 thead.appendChild(headRow);
                 table.appendChild(thead);
 
+                const fmtHrDelta = (hr, diff) => {
+                    const hrStr = isNum(hr) ? `${hr.toFixed(1)} bpm` : '—';
+                    if (!isNum(diff)) return hrStr;
+                    const sign = diff >= 0 ? '+' : '−';
+                    return `${hrStr} (${sign}${Math.abs(diff).toFixed(1)})`;
+                };
+
                 const tbody = document.createElement('tbody');
-                model.devices.forEach(device => {
-                    LOCOMOTIONS.forEach((locomotion, index) => {
-                        const cell = device.effort[locomotion.key];
-                        const row = document.createElement('tr');
-                        if (index === 0) row.className = 'groupStart';
+                threeWay.forEach((run) => {
+                    const row = document.createElement('tr');
 
-                        if (index === 0) {
-                            // One rowspan'd device cell per device keeps the two
-                            // devices' numbers visibly separate rather than
-                            // merged into one undifferentiated block.
-                            const th = document.createElement('th');
-                            th.scope = 'rowgroup';
-                            th.rowSpan = LOCOMOTIONS.length;
-                            const inner = document.createElement('span');
-                            inner.className = `deviceCell ${device.className}`;
-                            inner.appendChild(buildDeviceChip(device.className));
-                            inner.appendChild(document.createTextNode(device.label));
-                            th.appendChild(inner);
-                            row.appendChild(th);
-                        }
+                    const th = document.createElement('th');
+                    th.scope = 'row';
+                    const link = document.createElement('a');
+                    link.href = `run.html?id=${encodeURIComponent(run.id)}`;
+                    link.style.color = 'var(--accent)';
+                    link.style.textDecoration = 'none';
+                    link.textContent = formatDate(run.start);
+                    th.appendChild(link);
+                    row.appendChild(th);
 
-                        const effortCell = document.createElement('td');
-                        effortCell.appendChild(document.createTextNode(
-                            `${locomotion.label} (${pluralRuns(cell.runCount)})`
-                        ));
-                        row.appendChild(effortCell);
-
-                        [
-                            cell.mostCommonPaceBucket || '—',
-                            formatBpm(cell.avgHrErrorBpm),
-                            cell.mostCommonTrueHrBucket || '—',
-                        ].forEach(value => {
-                            const td = document.createElement('td');
-                            td.appendChild(document.createTextNode(value));
-                            row.appendChild(td);
-                        });
-
-                        tbody.appendChild(row);
+                    const cells = [
+                        formatDuration(run.duration_seconds),
+                        isNum(run.avg_polar_hr) ? `${run.avg_polar_hr.toFixed(1)} bpm` : '—',
+                        fmtHrDelta(run.avg_garmin_hr, run.trimp_difference_garmin_polar),
+                        fmtHrDelta(run.avg_fitbit_hr, run.trimp_difference_fitbit_polar),
+                    ];
+                    cells.forEach((txt) => {
+                        const td = document.createElement('td');
+                        td.textContent = txt;
+                        row.appendChild(td);
                     });
+
+                    const flagTd = document.createElement('td');
+                    const hasPos = runHasPositive(run);
+                    const isUnrev = (run.garmin_flags || []).includes('unreviewed') && (run.fitbit_flags || []).includes('unreviewed');
+                    const pill = document.createElement('span');
+                    pill.className = `badge ${hasPos ? 'badge-positive' : isUnrev ? 'badge-unreviewed' : 'badge-negative'}`;
+                    pill.textContent = hasPos ? 'Suspected failure' : isUnrev ? 'Unreviewed' : 'Accurate HR';
+                    flagTd.appendChild(pill);
+                    row.appendChild(flagTd);
+
+                    tbody.appendChild(row);
                 });
                 table.appendChild(tbody);
             }
@@ -2026,7 +2082,7 @@
                 renderDashboardTrimp(model);
                 renderDashboardTrend(model);
                 renderDashboardCoverage(model);
-                renderDashboardEffort(model);
+                renderDashboardEffort(model, manifest);
 
                 section.classList.add('visible');
             }
@@ -2057,11 +2113,13 @@
                     const last = fmt(dates[dates.length - 1]);
                     document.getElementById('kpiDateSpan').textContent = first === last ? first : `${first} – ${last}`;
                 }
-                const polarCount = manifest.filter((r) => Boolean(r.has_polar)).length;
+                const polarCount = manifest.filter((r) => Boolean(r.polar_device_name)).length;
                 const suspectCount = manifest.filter(runHasPositive).length;
                 const cleanCount = manifest.filter(runIsClean).length;
+                const totalSec = manifest.reduce((sum, r) => sum + (isNum(r.duration_seconds) ? r.duration_seconds : 0), 0);
                 document.getElementById('kpiPolarRuns').textContent = String(polarCount);
                 document.getElementById('kpiSuspectRuns').textContent = String(suspectCount);
+                document.getElementById('kpiTotalHours').textContent = `${(totalSec / 3600).toFixed(1)} hrs`;
 
                 const labels = {
                     all: `All (${manifest.length})`,
@@ -2085,7 +2143,7 @@
 
                 const filtered = (manifest || []).filter((run) => {
                     if (activeFilter === 'suspect') return runHasPositive(run);
-                    if (activeFilter === 'polar') return Boolean(run.has_polar);
+                    if (activeFilter === 'polar') return Boolean(run.polar_device_name);
                     if (activeFilter === 'clean') return runIsClean(run);
                     return true;
                 });
@@ -2176,17 +2234,22 @@
                     document.getElementById('emptyState').style.display = 'block';
                 });
         </script>
-        <section id="other-projects" class="other-projects-panel" aria-labelledby="other-projects-heading">
-            <h2 id="other-projects-heading">Other projects</h2>
-            <p>Built by Ross Wilkinson, Ph.D. Explore more interactive apps from the <a href="https://ross-wilkinson.github.io/" target="_blank" rel="noreferrer">portfolio</a>:</p>
-            <ul class="other-projects-grid">
-                <li><a href="https://openwearablevalidation.org" target="_blank" rel="noreferrer">Open Wearable Validation<span>Study sizing for wearable accuracy</span></a></li>
-                <li><a href="https://ross-wilkinson.github.io/cycling-sim/#/tour" target="_blank" rel="noreferrer">Tour de France Simulator<span>126 stages across 2022–2027 start lists</span></a></li>
-                <li><a href="https://ross-wilkinson.github.io/hyrox-method/" target="_blank" rel="noreferrer">HYROX Conditioning Method<span>HRR zones, 38-min 4×4, and station medal standards</span></a></li>
-                <li><a href="https://ross-wilkinson.github.io/field-physiology-labs/" target="_blank" rel="noreferrer">Field Physiology Labs<span>Six study-abroad wearable labs</span></a></li>
-                <li><a href="https://ross-wilkinson.github.io/commodity-risk-report/" target="_blank" rel="noreferrer">Commodity Risk Report<span>Empirical tail-risk checks on nine futures</span></a></li>
-            </ul>
-        </section>
         </main>
+        <footer id="other-projects" class="siteFooter" aria-labelledby="other-projects-heading">
+            <div class="siteFooterInner">
+                <div class="siteFooterHead">
+                    <p id="other-projects-heading" class="siteFooterTitle">Cadence-Lock Explorer &mdash; Ross Wilkinson, Ph.D.</p>
+                    <p class="siteFooterMeta">More interactive apps from the <a href="https://ross-wilkinson.github.io/" target="_blank" rel="noreferrer">portfolio</a>.</p>
+                </div>
+                <ul class="siteFooterLinks">
+                    <li><a href="https://ross-wilkinson.github.io/" target="_blank" rel="noreferrer">Portfolio</a></li>
+                    <li><a href="https://openwearablevalidation.org" target="_blank" rel="noreferrer">Open Wearable Validation</a></li>
+                    <li><a href="https://ross-wilkinson.github.io/cycling-sim/#/tour" target="_blank" rel="noreferrer">Tour de France Simulator</a></li>
+                    <li><a href="https://ross-wilkinson.github.io/hyrox-method/" target="_blank" rel="noreferrer">HYROX Conditioning Method</a></li>
+                    <li><a href="https://ross-wilkinson.github.io/field-physiology-labs/" target="_blank" rel="noreferrer">Field Physiology Labs</a></li>
+                    <li><a href="https://ross-wilkinson.github.io/commodity-risk-report/" target="_blank" rel="noreferrer">Commodity Risk Report</a></li>
+                </ul>
+            </div>
+        </footer>
     </body>
 </html>
