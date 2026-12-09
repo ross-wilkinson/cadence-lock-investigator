@@ -3,18 +3,27 @@
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
-        <title>Cadence Lock Investigation</title>
+        <meta name="color-scheme" content="light dark">
+        <title>Run Telemetry &mdash; Cadence-Lock Explorer</title>
+        <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231D1D1F'/%3E%3Cpath d='M5 18h4.5l2.5-7 3.5 11 3-8 2.5 4H27' fill='none' stroke='%23FF375F' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='23.5' cy='10.5' r='2.5' fill='%23FF9F0A'/%3E%3C/svg%3E">
+        <script>
+            try {
+                var t = localStorage.getItem('rw-cadence:theme');
+                if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t);
+            } catch (e) {}
+        </script>
         <script src="https://cdn.plot.ly/plotly-2.24.1.min.js"></script>
         <style>
             * { box-sizing: border-box; }
             html { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
-            html, body { min-height: 100%; }
+            html, body { min-height: 100%; margin: 0; }
 
             :root {
-                color-scheme: light;
+                color-scheme: light dark;
                 --page-plane:      #f5f5f7;
                 --surface-1:       #ffffff;
                 --surface-2:       #f5f5f7;
+                --nav-bg:          rgba(255,255,255,0.82);
                 --text-primary:    #1d1d1f;
                 --text-secondary:  #515154;
                 --text-muted:      #6e6e73;
@@ -22,8 +31,8 @@
                 --accent-rose:     #c81e3a;
                 --gridline:        rgba(0,0,0,0.08);
                 --baseline:        rgba(0,0,0,0.18);
-                --border:          rgba(0,0,0,0.08);
-                --shadow-card:     0 1px 2px rgba(0,0,0,0.04), 0 4px 16px rgba(0,0,0,0.03);
+                --border:          rgba(0,0,0,0.07);
+                --shadow-card:     0 1px 2px rgba(0,0,0,0.04), 0 6px 20px rgba(0,0,0,0.03);
                 --series-garmin:   #7570b3;
                 --series-fitbit:   #1b9e77;
                 --series-cadence:  #3a3a3c;
@@ -34,12 +43,38 @@
                 --series-grade:          #e7298a;
                 --series-gap:            #66a61e;
             }
+            :root[data-theme="light"] { color-scheme: light; }
+            :root[data-theme="dark"] {
+                color-scheme: dark;
+                --page-plane:      #000000;
+                --surface-1:       #161617;
+                --surface-2:       #1c1c1e;
+                --nav-bg:          rgba(22,22,23,0.82);
+                --text-primary:    #f5f5f7;
+                --text-secondary:  #c7c7cc;
+                --text-muted:      #98989d;
+                --accent:          #2997ff;
+                --accent-rose:     #ff375f;
+                --gridline:        rgba(255,255,255,0.09);
+                --baseline:        rgba(255,255,255,0.22);
+                --border:          rgba(255,255,255,0.10);
+                --shadow-card:     none;
+                --series-garmin:   #9e9ac8;
+                --series-fitbit:   #30c495;
+                --series-cadence:  #f5f5f7;
+                --series-pace:     #64b5f6;
+                --series-polar:    #ff8c2b;
+                --series-elevation:      #d4a44c;
+                --series-elevation-fill: rgba(212,164,76,0.14);
+                --series-grade:          #f06eae;
+                --series-gap:            #a5d840;
+            }
             @media (prefers-color-scheme: dark) {
-                :root {
-                    color-scheme: dark;
+                :root:not([data-theme="light"]) {
                     --page-plane:      #000000;
                     --surface-1:       #161617;
                     --surface-2:       #1c1c1e;
+                    --nav-bg:          rgba(22,22,23,0.82);
                     --text-primary:    #f5f5f7;
                     --text-secondary:  #c7c7cc;
                     --text-muted:      #98989d;
@@ -47,7 +82,7 @@
                     --accent-rose:     #ff375f;
                     --gridline:        rgba(255,255,255,0.09);
                     --baseline:        rgba(255,255,255,0.22);
-                    --border:          rgba(255,255,255,0.11);
+                    --border:          rgba(255,255,255,0.10);
                     --shadow-card:     none;
                     --series-garmin:   #9e9ac8;
                     --series-fitbit:   #30c495;
@@ -64,126 +99,135 @@
             body {
                 font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Segoe UI", system-ui, sans-serif;
                 font-variant-numeric: tabular-nums;
-                margin: 0 auto;
-                max-width: 1200px;
-                padding: 28px 24px 48px;
                 background: var(--page-plane);
                 color: var(--text-primary);
-                display: flex;
-                flex-direction: column;
-                gap: 16px;
                 overflow-y: auto;
             }
 
-            header { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+            .topNav {
+                position: sticky; top: 0; z-index: 40;
+                background: var(--nav-bg);
+                backdrop-filter: saturate(180%) blur(20px);
+                -webkit-backdrop-filter: saturate(180%) blur(20px);
+                border-bottom: 1px solid var(--border);
+            }
+            .topNavInner {
+                max-width: 1200px; margin: 0 auto; padding: 0 24px; height: 54px;
+                display: flex; align-items: center; justify-content: space-between; gap: 16px;
+            }
+            .navLeft { display: flex; align-items: center; gap: 14px; }
+            #backLink {
+                font-size: 13px; font-weight: 600; color: var(--accent);
+                text-decoration: none; display: inline-flex; align-items: center; gap: 4px;
+            }
+            #backLink:hover { text-decoration: underline; }
+            .navActions { display: flex; align-items: center; gap: 10px; }
+            .themeBtn {
+                display: inline-flex; align-items: center; justify-content: center;
+                width: 34px; height: 34px; border-radius: 999px; border: none;
+                background: transparent; color: var(--text-secondary); cursor: pointer;
+            }
+            .themeBtn:hover { background: var(--gridline); color: var(--text-primary); }
+
+            .pageWrap {
+                max-width: 1200px; margin: 0 auto; padding: 28px 24px 56px;
+                display: flex; flex-direction: column; gap: 18px;
+            }
             .eyebrow {
-                font-size: 11px;
-                font-weight: 700;
-                text-transform: uppercase;
-                letter-spacing: 0.08em;
-                color: var(--accent-rose);
-                margin: 0 0 4px;
+                font-size: 11px; font-weight: 700; text-transform: uppercase;
+                letter-spacing: 0.08em; color: var(--accent-rose); margin: 0 0 4px;
             }
             h1 {
                 font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", system-ui, sans-serif;
-                font-size: clamp(22px, 3vw, 30px);
-                font-weight: 700;
-                letter-spacing: -0.025em;
-                margin: 0;
-                color: var(--text-primary);
+                font-size: clamp(24px, 3.2vw, 34px); font-weight: 700;
+                letter-spacing: -0.025em; margin: 0; color: var(--text-primary);
             }
-            #subtitle { font-size: 14px; color: var(--text-secondary); margin: 4px 0 0; }
+            #subtitle { font-size: 15px; color: var(--text-secondary); margin: 6px 0 0; max-width: 68ch; }
             #firmwareFootnote { font-size: 12px; color: var(--text-muted); margin: 4px 0 0; display: none; }
 
-            #backLink {
-                font-size: 13px;
-                font-weight: 600;
-                color: var(--accent);
-                text-decoration: none;
-                margin: 8px 0 0;
-                display: inline-block;
+            .runKpis {
+                display: none;
+                grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+                gap: 12px;
             }
-            #backLink:hover { text-decoration: underline; }
+            .runKpis.visible { display: grid; }
+            .runKpi {
+                background: var(--surface-1); border: 1px solid var(--border);
+                border-radius: 18px; padding: 14px 18px; box-shadow: var(--shadow-card);
+            }
+            .runKpiLabel { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); }
+            .runKpiVal { font-size: 24px; font-weight: 700; letter-spacing: -0.02em; margin-top: 3px; color: var(--text-primary); }
 
             #tableToggle {
-                font: inherit;
-                font-size: 13px;
-                font-weight: 600;
-                color: var(--text-primary);
-                background: var(--surface-1);
-                border: 1px solid var(--border);
-                border-radius: 999px;
-                padding: 8px 16px;
-                cursor: pointer;
-                box-shadow: var(--shadow-card);
-                transition: border-color 0.16s ease;
+                font: inherit; font-size: 13px; font-weight: 600;
+                color: var(--text-primary); background: var(--surface-2);
+                border: 1px solid var(--border); border-radius: 999px;
+                padding: 6px 14px; cursor: pointer;
+                transition: border-color 0.15s ease, color 0.15s ease;
             }
             #tableToggle:hover { border-color: var(--accent); color: var(--accent); }
 
-            #loader { font-size: 14px; color: var(--text-secondary); text-align: center; margin-top: 50px; }
+            #loader { font-size: 14px; color: var(--text-secondary); text-align: center; padding: 48px 0; }
 
             #graph {
-                flex: 0 0 auto;
-                width: 100%;
-                height: 68vh;
-                min-height: 440px;
-                max-height: 740px;
-                background: var(--surface-1);
-                border: 1px solid var(--border);
-                border-radius: 22px;
-                overflow: hidden;
-                box-shadow: var(--shadow-card);
+                flex: 0 0 auto; width: 100%; height: 68vh; min-height: 460px; max-height: 760px;
+                background: var(--surface-1); border: 1px solid var(--border);
+                border-radius: 22px; overflow: hidden; box-shadow: var(--shadow-card);
             }
 
             #tableWrap {
-                display: none;
-                max-height: 44vh;
-                overflow: auto;
-                background: var(--surface-1);
-                border: 1px solid var(--border);
-                border-radius: 18px;
-                box-shadow: var(--shadow-card);
+                display: none; max-height: 44vh; overflow: auto;
+                background: var(--surface-1); border: 1px solid var(--border);
+                border-radius: 18px; box-shadow: var(--shadow-card);
             }
 
             table { width: 100%; border-collapse: collapse; font-size: 13px; }
             thead th {
-                position: sticky; top: 0;
-                background: var(--surface-1);
-                text-align: right;
-                color: var(--text-muted);
-                font-weight: 600;
-                padding: 10px 14px;
-                border-bottom: 1px solid var(--gridline);
+                position: sticky; top: 0; background: var(--surface-1);
+                text-align: right; color: var(--text-muted); font-weight: 600;
+                padding: 10px 14px; border-bottom: 1px solid var(--gridline);
             }
             thead th:first-child, td:first-child { text-align: left; }
             td {
-                text-align: right;
-                padding: 7px 14px;
-                color: var(--text-secondary);
-                font-variant-numeric: tabular-nums;
-                border-bottom: 1px solid var(--gridline);
-                white-space: nowrap;
+                text-align: right; padding: 7px 14px; color: var(--text-secondary);
+                font-variant-numeric: tabular-nums; border-bottom: 1px solid var(--gridline); white-space: nowrap;
+            }
+            @media (max-width: 640px) {
+                .topNavInner { padding: 0 16px; }
+                .pageWrap { padding: 20px 16px 44px; }
             }
         </style>
     </head>
     <body>
-        <header>
-            <div>
+        <nav class="topNav" aria-label="Run navigation">
+            <div class="topNavInner">
+                <div class="navLeft">
+                    <a id="backLink" href="index.html">&larr; All runs</a>
+                </div>
+                <div class="navActions">
+                    <button id="tableToggle" type="button">View as table</button>
+                    <button id="themeToggle" class="themeBtn" type="button" aria-label="Switch theme"></button>
+                </div>
+            </div>
+        </nav>
+
+        <main class="pageWrap">
+            <header>
                 <p class="eyebrow">Run Telemetry Inspector</p>
-                <h1>Cadence-Lock Explorer</h1>
+                <h1 id="runTitle">Cadence-Lock Explorer</h1>
                 <p id="subtitle">Garmin vs. Fitbit heart rate against stride cadence and pace.</p>
                 <p id="firmwareFootnote"></p>
-                <a id="backLink" href="index.html">&larr; Back to all runs</a>
-            </div>
-            <button id="tableToggle" type="button">View as table</button>
-        </header>
+            </header>
 
-        <div id="loader">Fetching and aligning telemetry&hellip;</div>
-        <div id="graph"></div>
-        <div id="tableWrap"><table>
-            <thead><tr><th>Time</th><th id="thPrimaryHr">Garmin HR</th><th id="thFitbitHr">Fitbit HR</th><th id="thCadence">Garmin Cadence (SPM)</th><th id="thPolarHr" style="display:none;">Polar HR</th><th id="thElevation" style="display:none;">Elevation (m)</th><th id="thGrade" style="display:none;">Grade (%)</th></tr></thead>
-            <tbody id="tableBody"></tbody>
-        </table></div>
+            <section class="runKpis" id="runKpis" aria-label="Run summary metrics"></section>
+
+            <div id="loader">Fetching and aligning telemetry&hellip;</div>
+            <div id="graph"></div>
+            <div id="tableWrap"><table>
+                <thead><tr><th>Time</th><th id="thPrimaryHr">Garmin HR</th><th id="thFitbitHr">Fitbit HR</th><th id="thCadence">Garmin Cadence (SPM)</th><th id="thPolarHr" style="display:none;">Polar HR</th><th id="thElevation" style="display:none;">Elevation (m)</th><th id="thGrade" style="display:none;">Grade (%)</th></tr></thead>
+                <tbody id="tableBody"></tbody>
+            </table></div>
+        </main>
 
         <script>
             const mql = window.matchMedia('(prefers-color-scheme: dark)');
@@ -503,6 +547,63 @@
             mql.addEventListener('change', render);
             window.addEventListener('resize', () => Plotly.Plots.resize('graph'));
 
+            (function initThemeToggle() {
+                const btn = document.getElementById('themeToggle');
+                const ICONS = {
+                    sun: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>',
+                    moon: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>',
+                    monitor: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="14" x="2" y="3" rx="2"/><line x1="8" x2="16" y1="21" y2="21"/><line x1="12" x2="12" y1="17" y2="21"/></svg>',
+                };
+                const getChoice = () => {
+                    try { const v = localStorage.getItem('rw-cadence:theme'); return v === 'light' || v === 'dark' ? v : 'system'; } catch { return 'system'; }
+                };
+                const nextOf = (choice) => {
+                    const sysDark = mql.matches;
+                    if (choice === 'system') return sysDark ? 'light' : 'dark';
+                    if (choice === 'dark') return sysDark ? 'system' : 'light';
+                    return sysDark ? 'dark' : 'system';
+                };
+                const sync = () => {
+                    const next = nextOf(getChoice());
+                    const label = next === 'light' ? 'Switch to light theme' : next === 'dark' ? 'Switch to dark theme' : 'Switch to system theme';
+                    btn.innerHTML = next === 'light' ? ICONS.sun : next === 'dark' ? ICONS.moon : ICONS.monitor;
+                    btn.title = label;
+                    btn.setAttribute('aria-label', label);
+                };
+                btn.addEventListener('click', () => {
+                    const next = nextOf(getChoice());
+                    if (next === 'system') document.documentElement.removeAttribute('data-theme');
+                    else document.documentElement.setAttribute('data-theme', next);
+                    try { localStorage.setItem('rw-cadence:theme', next); } catch {}
+                    sync();
+                    render();
+                });
+                mql.addEventListener('change', sync);
+                sync();
+            })();
+
+            function renderRunKpis(data, primaryName, fitbitName, polarName) {
+                const meanOf = (arr) => {
+                    const vals = (arr || []).filter((v) => v !== null && v !== undefined && !isNaN(v) && v > 0);
+                    return vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : null;
+                };
+                const cards = [];
+                const polarMean = meanOf(data.polar_hr);
+                const garminMean = meanOf(data.garmin_hr);
+                const fitbitMean = meanOf(data.fitbit_hr);
+                const cadMean = meanOf(data.cadence_spm);
+                if (polarMean !== null) cards.push([`${polarName} Mean`, `${Math.round(polarMean)} bpm`, 'var(--series-polar)']);
+                if (garminMean !== null) cards.push([`${primaryName} Mean`, `${Math.round(garminMean)} bpm`, 'var(--series-garmin)']);
+                if (fitbitMean !== null) cards.push([`${fitbitName} Mean`, `${Math.round(fitbitMean)} bpm`, 'var(--series-fitbit)']);
+                if (cadMean !== null) cards.push(['Mean Cadence', `${Math.round(cadMean)} spm`, 'var(--text-muted)']);
+                const host = document.getElementById('runKpis');
+                if (!cards.length) return;
+                host.innerHTML = cards.map(([l, v, col]) =>
+                    `<div class="runKpi"><div class="runKpiLabel" style="color:${col};">${l}</div><div class="runKpiVal">${v}</div></div>`
+                ).join('');
+                host.classList.add('visible');
+            }
+
             function showLoaderMessage(message) {
                 const loader = document.getElementById('loader');
                 loader.style.display = '';
@@ -568,9 +669,13 @@
 
                         const firstTimestamp = Array.isArray(data.time) ? data.time[0] : null;
                         const datePart = typeof firstTimestamp === 'string' ? firstTimestamp.slice(0, 10) : null;
+                        renderRunKpis(data, primaryName, fitbitName, polarName);
+                        if (datePart) {
+                            document.getElementById('runTitle').textContent = `Run · ${datePart}`;
+                        }
                         document.title = datePart
-                            ? `Run ${data.activity_id || runId} (${datePart}) – Cadence Lock Investigation`
-                            : `Run ${data.activity_id || runId} – Cadence Lock Investigation`;
+                            ? `Run ${data.activity_id || runId} (${datePart}) – Cadence-Lock Explorer`
+                            : `Run ${data.activity_id || runId} – Cadence-Lock Explorer`;
                     })
                     .catch(error => {
                         showLoaderMessage('Load Error: ' + error.message);
