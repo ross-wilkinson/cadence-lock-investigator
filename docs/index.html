@@ -36,6 +36,7 @@
                 --series-fitbit:   #1b9e77;
                 --series-cadence:  #3a3a3c;
                 --series-polar:    #d95f02;
+                --polar-text:      #b84a00;
                 --badge-positive:  #c94a00;
                 --badge-positive-bg: rgba(201,74,0,0.12);
                 --badge-negative:  #1d7d3a;
@@ -62,6 +63,7 @@
                 --series-fitbit:   #30c495;
                 --series-cadence:  #f5f5f7;
                 --series-polar:    #ff8c2b;
+                --polar-text:      #ff8c2b;
                 --badge-positive:  #ff9f0a;
                 --badge-positive-bg: rgba(255,159,10,0.16);
                 --badge-negative:  #30d158;
@@ -87,6 +89,7 @@
                     --series-fitbit:   #30c495;
                     --series-cadence:  #f5f5f7;
                     --series-polar:    #ff8c2b;
+                    --polar-text:      #ff8c2b;
                     --badge-positive:  #ff9f0a;
                     --badge-positive-bg: rgba(255,159,10,0.16);
                     --badge-negative:  #30d158;
@@ -139,6 +142,12 @@
                 border-radius: 7px;
                 flex: none;
             }
+            .navRight {
+                display: flex;
+                align-items: center;
+                gap: 20px;
+                min-width: 0;
+            }
             .navLinks {
                 display: flex;
                 align-items: center;
@@ -166,7 +175,7 @@
                 transition: background-color 0.15s ease, color 0.15s ease;
             }
             .themeBtn:hover { background: var(--gridline); color: var(--text-primary); }
-            .themeBtn:focus-visible, .navLinks a:focus-visible, .filterBtn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+            .themeBtn:focus-visible, .navLinks a:focus-visible, .filterBtn:focus-visible, .kpiCardAction:focus-visible, .featuredCta:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
             .pageWrap {
                 max-width: 1120px;
@@ -236,7 +245,88 @@
                 margin-top: 2px;
             }
             .kpiSub { font-size: 12px; color: var(--text-secondary); }
+            button.kpiCardAction {
+                font: inherit;
+                color: inherit;
+                text-align: left;
+                width: 100%;
+                cursor: pointer;
+                transition: border-color 0.16s ease, transform 0.16s cubic-bezier(0.25, 0.1, 0.25, 1);
+            }
+            button.kpiCardAction:hover {
+                border-color: var(--baseline);
+                transform: translateY(-2px);
+            }
+            .kpiActionHint {
+                margin-top: auto;
+                padding-top: 6px;
+                font-size: 11px;
+                font-weight: 600;
+                color: var(--text-muted);
+            }
+            button.kpiCardAction:hover .kpiActionHint { color: var(--accent); }
 
+            /* Featured Ground-Truth Run Callout */
+            .featuredTrace {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 20px 28px;
+                background: var(--surface-1);
+                border: 1px solid var(--border);
+                border-left: 3px solid var(--series-polar);
+                border-radius: 22px;
+                padding: 22px 24px;
+                box-shadow: var(--shadow-card);
+            }
+            .featuredBody {
+                display: flex;
+                flex-direction: column;
+                gap: 6px;
+                min-width: 0;
+            }
+            .featuredEyebrow {
+                font-size: 11px;
+                font-weight: 700;
+                text-transform: uppercase;
+                letter-spacing: 0.08em;
+                color: var(--polar-text);
+                margin: 0;
+            }
+            .featuredHeading {
+                font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", system-ui, sans-serif;
+                font-size: 20px;
+                font-weight: 700;
+                letter-spacing: -0.02em;
+                line-height: 1.2;
+                margin: 0;
+                color: var(--text-primary);
+            }
+            .featuredSub {
+                font-size: 14px;
+                line-height: 1.5;
+                color: var(--text-secondary);
+                margin: 2px 0 0;
+                max-width: 72ch;
+            }
+            .featuredCta {
+                flex: none;
+                display: inline-flex;
+                align-items: center;
+                gap: 6px;
+                padding: 10px 18px;
+                border-radius: 999px;
+                background: var(--text-primary);
+                color: var(--page-plane);
+                font-size: 13px;
+                font-weight: 600;
+                text-decoration: none;
+                white-space: nowrap;
+                transition: opacity 0.15s ease, transform 0.16s cubic-bezier(0.25, 0.1, 0.25, 1);
+            }
+            .featuredCta:hover { opacity: 0.88; transform: translateY(-1px); }
+
+            #summary, #runs, #other-projects { scroll-margin-top: 72px; }
             .sectionHeader {
                 display: flex;
                 flex-wrap: wrap;
@@ -414,7 +504,6 @@
             }
             .dashboardTiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
             .dashboardTile { display: flex; flex-direction: column; gap: 4px; background: var(--surface-2); border-radius: 16px; padding: 14px 16px; }
-            }
             .dashboardTile .dashboardLabel {
                 display: flex;
                 align-items: center;
@@ -796,6 +885,7 @@
                scaling everything uniformly. */
             @media (max-width: 820px) {
                 .heroKpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+                .featuredTrace { flex-direction: column; align-items: flex-start; }
                 .bentoGrid2 { grid-template-columns: 1fr; }
                 a.runCard {
                     grid-template-columns: 1fr;
@@ -813,9 +903,29 @@
                     border-radius: 12px;
                 }
             }
+            @media (max-width: 680px) {
+                .topNavInner { padding: 0 14px; gap: 10px; }
+                .brandMark { font-size: 14px; gap: 8px; flex: 0 0 auto; white-space: nowrap; }
+                .navRight { gap: 8px; flex: 0 1 auto; min-width: 0; }
+                .navLinks {
+                    gap: 12px;
+                    min-width: 0;
+                    overflow-x: auto;
+                    scrollbar-width: none;
+                    -webkit-overflow-scrolling: touch;
+                }
+                .navLinks::-webkit-scrollbar { display: none; }
+                .navLinks a { white-space: nowrap; font-size: 12.5px; flex: 0 0 auto; }
+                .themeBtn { flex: 0 0 auto; }
+            }
+            @media (max-width: 430px) {
+                .navLinks {
+                    padding-right: 12px;
+                    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 14px), transparent);
+                    mask-image: linear-gradient(to right, #000 calc(100% - 14px), transparent);
+                }
+            }
             @media (max-width: 640px) {
-                .topNavInner { padding: 0 16px; }
-                .navLinks { gap: 12px; }
                 .pageWrap { padding: 24px 16px 56px; gap: 24px; }
                 #subtitle { font-size: 15px; }
 
@@ -970,10 +1080,12 @@
                     </svg>
                     <span>Cadence-Lock Explorer</span>
                 </a>
-                <div class="navLinks">
-                    <a href="#summary">Summary</a>
-                    <a href="#runs">Runs</a>
-                    <a href="#other-projects">Other projects</a>
+                <div class="navRight">
+                    <div class="navLinks">
+                        <a href="#summary">Summary</a>
+                        <a href="#runs">Runs</a>
+                        <a href="#other-projects">Other projects</a>
+                    </div>
                     <button id="themeToggle" class="themeBtn" type="button" aria-label="Switch theme"></button>
                 </div>
             </div>
@@ -987,27 +1099,32 @@
             </header>
 
             <section class="heroKpis" id="heroKpis" aria-label="Study overview">
-                <div class="kpiCard">
+                <button type="button" class="kpiCard kpiCardAction" data-kpi-filter="all">
                     <span class="kpiLabel">Runs Recorded</span>
                     <span class="kpiVal" id="kpiTotalRuns">&mdash;</span>
                     <span class="kpiSub" id="kpiDateSpan">Loading runs&hellip;</span>
-                </div>
-                <div class="kpiCard">
+                    <span class="kpiActionHint">Filter log &darr;</span>
+                </button>
+                <button type="button" class="kpiCard kpiCardAction" data-kpi-filter="polar">
                     <span class="kpiLabel" style="color:var(--series-polar);">Polar H10 Reference</span>
                     <span class="kpiVal" id="kpiPolarRuns">&mdash;</span>
                     <span class="kpiSub">3-way ECG chest-strap runs</span>
-                </div>
-                <div class="kpiCard">
+                    <span class="kpiActionHint">Filter log &darr;</span>
+                </button>
+                <button type="button" class="kpiCard kpiCardAction" data-kpi-filter="suspect">
                     <span class="kpiLabel" style="color:var(--badge-positive);">Suspected Failures</span>
                     <span class="kpiVal" id="kpiSuspectRuns">&mdash;</span>
                     <span class="kpiSub">Runs with cadence lock, lag, or blunders</span>
-                </div>
+                    <span class="kpiActionHint">Filter log &darr;</span>
+                </button>
                 <div class="kpiCard">
                     <span class="kpiLabel" style="color:var(--badge-negative);">Total Recorded Time</span>
                     <span class="kpiVal" id="kpiTotalHours">&mdash;</span>
                     <span class="kpiSub">Raw 1 Hz telemetry · dropouts never filled</span>
                 </div>
             </section>
+
+            <section id="featuredTrace" class="featuredTrace" data-featured-slot="ground-truth" aria-label="Featured 3-way trace" style="display:none;"></section>
 
             <section id="summary" aria-labelledby="summary-heading">
                 <div class="sectionHeader">
@@ -1058,9 +1175,12 @@
 
                     <div class="dashboardBlock">
                         <h3 class="dashboardBlockHeading">3-Way Polar H10 Reference Runs</h3>
-                        <div class="dashboardTableWrap">
-                            <table class="dashboardTable" id="dashboardThreeWayRuns"></table>
-                        </div>
+                        <details class="collapsibleSection" id="threeWayTableDetails">
+                            <summary id="threeWayTableSummary">Compare all Polar H10 3-way runs (table)</summary>
+                            <div class="dashboardTableWrap">
+                                <table class="dashboardTable" id="dashboardThreeWayRuns"></table>
+                            </div>
+                        </details>
                         <details class="collapsibleSection">
                             <summary>Methodology &amp; scope notes</summary>
                             <div id="dashboardCaveat" class="dashboardCaveat" style="border-top:none;padding-top:4px;line-height:1.55;">
@@ -1254,7 +1374,7 @@
             function buildRunCard(run) {
                 const card = document.createElement('a');
                 card.className = 'runCard';
-                card.href = `run.html?id=${encodeURIComponent(run.id)}`;
+                card.href = `run.html?id=${encodeURIComponent(run.id)}&filter=${encodeURIComponent(activeFilter)}`;
 
                 const meta = document.createElement('div');
                 meta.className = 'runMeta';
@@ -2219,9 +2339,15 @@
 
             function renderDashboardThreeWayRuns(manifest) {
                 const table = document.getElementById('dashboardThreeWayRuns');
+                const summaryEl = document.getElementById('threeWayTableSummary');
                 table.innerHTML = '';
 
                 const threeWay = (manifest || []).filter((r) => Boolean(r.polar_device_name));
+                if (summaryEl) {
+                    summaryEl.textContent = threeWay.length
+                        ? `Compare all ${threeWay.length} Polar H10 3-way ${threeWay.length === 1 ? 'run' : 'runs'} (table)`
+                        : 'Compare all Polar H10 3-way runs (table)';
+                }
                 if (!threeWay.length) {
                     table.appendChild(buildEmptyNote('No 3-way Polar H10 runs published yet.'));
                     return;
@@ -2252,7 +2378,7 @@
                     const th = document.createElement('th');
                     th.scope = 'row';
                     const link = document.createElement('a');
-                    link.href = `run.html?id=${encodeURIComponent(run.id)}`;
+                    link.href = `run.html?id=${encodeURIComponent(run.id)}&filter=polar`;
                     link.style.color = 'var(--accent)';
                     link.style.textDecoration = 'none';
                     link.textContent = formatDate(run.start);
@@ -2306,8 +2432,135 @@
                 section.classList.add('visible');
             }
 
+            const VALID_FILTERS = new Set(['all', 'suspect', 'polar', 'clean']);
             let fullManifest = [];
-            let activeFilter = 'all';
+            let activeFilter = (() => {
+                const f = new URLSearchParams(window.location.search).get('filter');
+                return VALID_FILTERS.has(f) ? f : 'all';
+            })();
+
+            function syncFilterButtons() {
+                document.querySelectorAll('#runFilters .filterBtn').forEach((b) => {
+                    b.setAttribute('aria-pressed', String((b.getAttribute('data-filter') || 'all') === activeFilter));
+                });
+            }
+            syncFilterButtons();
+
+            function formatShortDateOnly(isoString) {
+                if (!isoString) return 'Unknown date';
+                const m = String(isoString).match(/^(\d{4})-(\d{2})-(\d{2})/);
+                if (m) {
+                    const utcDate = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])));
+                    if (!isNaN(utcDate.getTime())) {
+                        return utcDate.toLocaleDateString(undefined, {
+                            year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC',
+                        });
+                    }
+                }
+                const d = new Date(isoString);
+                if (isNaN(d.getTime())) return String(isoString);
+                return d.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
+            }
+
+            function formatFeaturedDeviceDelta(deviceTrimp, polarTrimp, rawDiff) {
+                if (isNum(polarTrimp) && polarTrimp > 0) {
+                    if (isNum(deviceTrimp)) {
+                        return formatSignedPercent(((deviceTrimp - polarTrimp) / polarTrimp) * 100);
+                    }
+                    if (isNum(rawDiff)) {
+                        return formatSignedPercent((rawDiff / polarTrimp) * 100);
+                    }
+                }
+                if (isNum(rawDiff)) {
+                    const sign = rawDiff >= 0 ? '+' : '−';
+                    return `${sign}${Math.abs(rawDiff).toFixed(1)}`;
+                }
+                return null;
+            }
+
+            function selectFeaturedRun(manifest) {
+                const runs = Array.isArray(manifest) ? manifest : [];
+                const preferred = runs.find((r) => String(r.id) === '23779514265');
+                if (preferred) return preferred;
+                const threeWay = runs.filter((r) => Boolean(r.polar_device_name));
+                if (!threeWay.length) return null;
+                const hasCadenceLock = (r) => {
+                    const g = Array.isArray(r.garmin_flags) ? r.garmin_flags : [];
+                    const f = Array.isArray(r.fitbit_flags) ? r.fitbit_flags : [];
+                    return g.includes('positive_cadence') || f.includes('positive_cadence');
+                };
+                const combinedTrimpErr = (r) => {
+                    const gErr = isNum(r.trimp_difference_garmin_polar) ? Math.abs(r.trimp_difference_garmin_polar) : 0;
+                    const fErr = isNum(r.trimp_difference_fitbit_polar) ? Math.abs(r.trimp_difference_fitbit_polar) : 0;
+                    return gErr + fErr;
+                };
+                return threeWay.slice().sort((a, b) => {
+                    const cadDiff = (hasCadenceLock(b) ? 1 : 0) - (hasCadenceLock(a) ? 1 : 0);
+                    if (cadDiff !== 0) return cadDiff;
+                    return combinedTrimpErr(b) - combinedTrimpErr(a);
+                })[0];
+            }
+
+            function renderFeaturedTrace(manifest) {
+                const host = document.getElementById('featuredTrace');
+                if (!host) return;
+                if (!Array.isArray(manifest) || !manifest.length) {
+                    host.style.display = 'none';
+                    return;
+                }
+                const run = selectFeaturedRun(manifest);
+                if (!run || run.id === null || run.id === undefined) {
+                    host.style.display = 'none';
+                    return;
+                }
+
+                const gFlags = Array.isArray(run.garmin_flags) ? run.garmin_flags : [];
+                const fFlags = Array.isArray(run.fitbit_flags) ? run.fitbit_flags : [];
+                const gCad = gFlags.includes('positive_cadence');
+                const fCad = fFlags.includes('positive_cadence');
+                const flagPhrase = (gCad && fCad)
+                    ? 'both watches flagged for cadence lock'
+                    : gCad ? 'Garmin flagged for cadence lock'
+                    : fCad ? 'Fitbit flagged for cadence lock'
+                    : 'suspected optical sensor error';
+
+                const polarTrimp = isNum(run.total_trimp_polar) ? run.total_trimp_polar.toFixed(1) : '—';
+                const garminTrimp = isNum(run.total_trimp_garmin) ? run.total_trimp_garmin.toFixed(1) : '—';
+                const fitbitTrimp = isNum(run.total_trimp_fitbit) ? run.total_trimp_fitbit.toFixed(1) : '—';
+                const garminDelta = formatFeaturedDeviceDelta(run.total_trimp_garmin, run.total_trimp_polar, run.trimp_difference_garmin_polar);
+                const fitbitDelta = formatFeaturedDeviceDelta(run.total_trimp_fitbit, run.total_trimp_polar, run.trimp_difference_fitbit_polar);
+                const garminPhrase = garminDelta ? `${garminTrimp} (${garminDelta})` : garminTrimp;
+                const fitbitPhrase = fitbitDelta ? `${fitbitTrimp} (${fitbitDelta})` : fitbitTrimp;
+
+                host.innerHTML = '';
+                const body = document.createElement('div');
+                body.className = 'featuredBody';
+
+                const eyebrow = document.createElement('p');
+                eyebrow.className = 'featuredEyebrow';
+                eyebrow.textContent = 'FEATURED 3-WAY TRACE · POLAR H10 GROUND TRUTH';
+
+                const heading = document.createElement('h2');
+                heading.className = 'featuredHeading';
+                heading.textContent = 'See a textbook cadence lock against chest-strap ECG';
+
+                const sub = document.createElement('p');
+                sub.className = 'featuredSub';
+                sub.textContent = `${formatShortDateOnly(run.start)} (${formatDuration(run.duration_seconds)}) — ${flagPhrase}. Polar H10 ${polarTrimp} TRIMP vs. Garmin ${garminPhrase} and Fitbit ${fitbitPhrase}.`;
+
+                body.appendChild(eyebrow);
+                body.appendChild(heading);
+                body.appendChild(sub);
+
+                const cta = document.createElement('a');
+                cta.className = 'featuredCta';
+                cta.href = `run.html?id=${encodeURIComponent(run.id)}&filter=polar`;
+                cta.textContent = 'Inspect second-by-second trace \u2192';
+
+                host.appendChild(body);
+                host.appendChild(cta);
+                host.style.display = '';
+            }
 
             function runHasPositive(run) {
                 const g = Array.isArray(run.garmin_flags) ? run.garmin_flags : [];
@@ -2389,14 +2642,30 @@
                 });
             }
 
+            function setActiveFilter(nextFilter) {
+                activeFilter = VALID_FILTERS.has(nextFilter) ? nextFilter : 'all';
+                syncFilterButtons();
+                if (typeof history !== 'undefined' && history.replaceState) {
+                    const url = new URL(window.location.href);
+                    if (activeFilter === 'all') url.searchParams.delete('filter');
+                    else url.searchParams.set('filter', activeFilter);
+                    history.replaceState(null, '', url.toString());
+                }
+                renderRuns(fullManifest);
+            }
+
             document.getElementById('runFilters').addEventListener('click', (e) => {
                 const btn = e.target.closest('.filterBtn');
                 if (!btn) return;
-                activeFilter = btn.getAttribute('data-filter') || 'all';
-                document.querySelectorAll('#runFilters .filterBtn').forEach((b) => {
-                    b.setAttribute('aria-pressed', String(b === btn));
-                });
-                renderRuns(fullManifest);
+                setActiveFilter(btn.getAttribute('data-filter') || 'all');
+            });
+
+            document.getElementById('heroKpis').addEventListener('click', (e) => {
+                const btn = e.target.closest('[data-kpi-filter]');
+                if (!btn) return;
+                setActiveFilter(btn.getAttribute('data-kpi-filter') || 'all');
+                const runsEl = document.getElementById('runs');
+                if (runsEl) runsEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
             });
 
             // Destination-aware ThemeToggle (icon and label always show where the next click takes you).
@@ -2449,10 +2718,17 @@
                 .then(([manifest, effortContext]) => {
                     fullManifest = manifest;
                     renderHeroKpis(manifest);
+                    renderFeaturedTrace(manifest);
                     renderDashboard(manifest, effortContext);
                     renderRuns(manifest);
+                    if (window.location.hash) {
+                        const targetId = window.location.hash.slice(1);
+                        const target = targetId ? document.getElementById(targetId) : null;
+                        if (target) target.scrollIntoView({ behavior: 'auto', block: 'start' });
+                    }
                 })
                 .catch(error => {
+                    console.error(error);
                     document.getElementById('loader').style.display = 'none';
                     document.getElementById('emptyState').style.display = 'block';
                 });

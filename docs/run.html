@@ -115,15 +115,17 @@
                 max-width: 1200px; margin: 0 auto; padding: 0 24px; height: 54px;
                 display: flex; align-items: center; justify-content: space-between; gap: 16px;
             }
-            .navLeft { display: flex; align-items: center; gap: 14px; }
+            .navLeft { display: flex; align-items: center; gap: 14px; flex: 0 0 auto; }
             #backLink {
                 font-size: 13px; font-weight: 600; color: var(--accent);
                 text-decoration: none; display: inline-flex; align-items: center; gap: 4px;
+                white-space: nowrap;
             }
             #backLink:hover { text-decoration: underline; }
-            .navActions { display: flex; align-items: center; gap: 10px; }
+            .navActions { display: flex; align-items: center; gap: 10px; flex: 0 1 auto; min-width: 0; }
             .themeBtn {
                 display: inline-flex; align-items: center; justify-content: center;
+                flex: 0 0 auto;
                 width: 34px; height: 34px; border-radius: 999px; border: none;
                 background: transparent; color: var(--text-secondary); cursor: pointer;
             }
@@ -158,34 +160,125 @@
             .runKpiLabel { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); }
             .runKpiVal { font-size: 24px; font-weight: 700; letter-spacing: -0.02em; margin-top: 3px; color: var(--text-primary); }
 
-            #tableToggle {
-                font: inherit; font-size: 13px; font-weight: 600;
-                color: var(--text-primary); background: var(--surface-2);
-                border: 1px solid var(--border); border-radius: 999px;
-                padding: 6px 14px; cursor: pointer;
-                transition: border-color 0.15s ease, color 0.15s ease;
+            .viewToolbarRow {
+                display: flex;
+                align-items: center;
+                justify-content: flex-end;
             }
-            #tableToggle:hover { border-color: var(--accent); color: var(--accent); }
+            .viewBar {
+                display: inline-flex;
+                gap: 4px;
+                padding: 4px;
+                border-radius: 999px;
+                background: var(--surface-1);
+                border: 1px solid var(--border);
+                box-shadow: var(--shadow-card);
+            }
+            .viewBtn {
+                border: none;
+                background: transparent;
+                color: var(--text-secondary);
+                font: inherit;
+                font-size: 13px;
+                font-weight: 600;
+                padding: 6px 14px;
+                border-radius: 999px;
+                cursor: pointer;
+                transition: background-color 0.15s ease, color 0.15s ease;
+            }
+            .viewBtn:hover { color: var(--text-primary); }
+            .viewBtn[aria-pressed="true"] {
+                background: var(--text-primary);
+                color: var(--page-plane);
+            }
+            .viewBtn:focus-visible, .stepperBtn:focus-visible, #backLink:focus-visible, .themeBtn:focus-visible {
+                outline: 2px solid var(--accent);
+                outline-offset: 2px;
+            }
+
+            .runStepper {
+                display: inline-flex;
+                align-items: center;
+                gap: 4px;
+                padding: 3px;
+                border-radius: 999px;
+                background: var(--surface-2);
+                border: 1px solid var(--border);
+            }
+            .stepperBtn {
+                font-size: 12px;
+                font-weight: 600;
+                color: var(--text-primary);
+                text-decoration: none;
+                padding: 4px 10px;
+                border-radius: 999px;
+                white-space: nowrap;
+                transition: background-color 0.15s ease, color 0.15s ease;
+            }
+            .stepperBtn:hover:not([aria-disabled="true"]) {
+                background: var(--gridline);
+                color: var(--accent);
+            }
+            .stepperBtn[aria-disabled="true"] {
+                color: var(--text-muted);
+                opacity: 0.45;
+                pointer-events: none;
+                cursor: default;
+            }
+            .stepperCount {
+                font-size: 12px;
+                font-weight: 500;
+                color: var(--text-secondary);
+                padding: 0 6px;
+                white-space: nowrap;
+            }
 
             #loader { font-size: 14px; color: var(--text-secondary); text-align: center; padding: 48px 0; }
 
+            .telemetryWorkspace { display: block; width: 100%; }
+            .telemetryWorkspace.view-chart #graph { display: block; }
+            .telemetryWorkspace.view-chart #tableWrap { display: none; }
+            .telemetryWorkspace.view-table #graph { display: none; }
+            .telemetryWorkspace.view-table #tableWrap { display: block; }
+            .telemetryWorkspace.view-split {
+                display: grid;
+                grid-template-columns: minmax(0, 1.35fr) minmax(320px, 1fr);
+                gap: 16px;
+                align-items: stretch;
+            }
+            .telemetryWorkspace.view-split #graph,
+            .telemetryWorkspace.view-split #tableWrap { display: block; }
+
             #graph {
-                flex: 0 0 auto; width: 100%; height: 68vh; min-height: 460px; max-height: 760px;
+                width: 100%; height: 68vh; min-height: 460px; max-height: 760px;
                 background: var(--surface-1); border: 1px solid var(--border);
                 border-radius: 22px; overflow: hidden; box-shadow: var(--shadow-card);
             }
 
             #tableWrap {
-                display: none; max-height: 44vh; overflow: auto;
+                width: 100%; height: 68vh; min-height: 460px; max-height: 760px;
+                overflow: auto;
                 background: var(--surface-1); border: 1px solid var(--border);
-                border-radius: 18px; box-shadow: var(--shadow-card);
+                border-radius: 22px; box-shadow: var(--shadow-card);
+            }
+            @media (max-width: 1079px) {
+                .telemetryWorkspace.view-split {
+                    grid-template-columns: 1fr;
+                }
+                .telemetryWorkspace.view-split #graph,
+                .telemetryWorkspace.view-split #tableWrap {
+                    height: 46vh;
+                    min-height: 360px;
+                    max-height: none;
+                }
             }
 
             table { width: 100%; border-collapse: collapse; font-size: 13px; }
             thead th {
-                position: sticky; top: 0; background: var(--surface-1);
+                position: sticky; top: 0; z-index: 2; background: var(--surface-1);
                 text-align: right; color: var(--text-muted); font-weight: 600;
                 padding: 10px 14px; border-bottom: 1px solid var(--gridline);
+                white-space: nowrap;
             }
             thead th:first-child, td:first-child { text-align: left; }
             td {
@@ -193,7 +286,11 @@
                 font-variant-numeric: tabular-nums; border-bottom: 1px solid var(--gridline); white-space: nowrap;
             }
             @media (max-width: 640px) {
-                .topNavInner { padding: 0 16px; }
+                .topNavInner { padding: 0 12px; gap: 8px; }
+                .navActions { gap: 6px; }
+                #backLink { font-size: 12.5px; }
+                .stepperBtn { padding: 4px 7px; font-size: 11px; }
+                .stepperCount { padding: 0 4px; font-size: 11px; }
                 .pageWrap { padding: 20px 16px 44px; }
             }
         </style>
@@ -202,10 +299,14 @@
         <nav class="topNav" aria-label="Run navigation">
             <div class="topNavInner">
                 <div class="navLeft">
-                    <a id="backLink" href="index.html">&larr; All runs</a>
+                    <a id="backLink" href="index.html#runs">&larr; All runs</a>
                 </div>
                 <div class="navActions">
-                    <button id="tableToggle" type="button">View as table</button>
+                    <div id="runStepper" class="runStepper" style="display:none;" aria-label="Adjacent runs">
+                        <a id="stepperPrev" class="stepperBtn" aria-disabled="true">&larr; Prev</a>
+                        <span id="stepperCount" class="stepperCount"></span>
+                        <a id="stepperNext" class="stepperBtn" aria-disabled="true">Next &rarr;</a>
+                    </div>
                     <button id="themeToggle" class="themeBtn" type="button" aria-label="Switch theme"></button>
                 </div>
             </div>
@@ -222,11 +323,20 @@
             <section class="runKpis" id="runKpis" aria-label="Run summary metrics"></section>
 
             <div id="loader">Fetching and aligning telemetry&hellip;</div>
-            <div id="graph"></div>
-            <div id="tableWrap"><table>
-                <thead><tr><th>Time</th><th id="thPrimaryHr">Garmin HR</th><th id="thFitbitHr">Fitbit HR</th><th id="thCadence">Garmin Cadence (SPM)</th><th id="thPolarHr" style="display:none;">Polar HR</th><th id="thElevation" style="display:none;">Elevation (m)</th><th id="thGrade" style="display:none;">Grade (%)</th></tr></thead>
-                <tbody id="tableBody"></tbody>
-            </table></div>
+            <div id="viewToolbarRow" class="viewToolbarRow" style="display:none;">
+                <div class="viewBar" role="group" aria-label="Telemetry view mode" id="viewModeBar">
+                    <button class="viewBtn" type="button" data-view="chart" aria-pressed="true">Chart</button>
+                    <button class="viewBtn" type="button" data-view="table" aria-pressed="false">Table</button>
+                    <button class="viewBtn" type="button" data-view="split" aria-pressed="false">Split</button>
+                </div>
+            </div>
+            <div id="telemetryWorkspace" class="telemetryWorkspace view-chart" style="display:none;">
+                <div id="graph"></div>
+                <div id="tableWrap"><table>
+                    <thead><tr><th>Time</th><th id="thPrimaryHr">Garmin HR</th><th id="thFitbitHr">Fitbit HR</th><th id="thCadence">Garmin Cadence (SPM)</th><th id="thPolarHr" style="display:none;">Polar HR</th><th id="thElevation" style="display:none;">Elevation (m)</th><th id="thGrade" style="display:none;">Grade (%)</th></tr></thead>
+                    <tbody id="tableBody"></tbody>
+                </table></div>
+            </div>
         </main>
 
         <script>
@@ -510,9 +620,16 @@
 
             let latestData = null;
             let tableBuilt = false;
+            let activeView = 'chart';
+            let needsChartRefresh = false;
 
             function render() {
                 if (!latestData) return;
+                if (activeView === 'table') {
+                    needsChartRefresh = true;
+                    return;
+                }
+                needsChartRefresh = false;
                 const t = theme();
                 Plotly.react('graph', buildTraces(latestData, t), buildLayout(t, latestData), { responsive: true });
             }
@@ -533,19 +650,44 @@
                 document.getElementById('tableBody').innerHTML = rows;
             }
 
-            document.getElementById('tableToggle').addEventListener('click', () => {
-                const wrap = document.getElementById('tableWrap');
-                const showing = wrap.style.display === 'block';
-                if (!showing && !tableBuilt && latestData) {
+            function setViewMode(mode) {
+                if (mode !== 'chart' && mode !== 'table' && mode !== 'split') return;
+                activeView = mode;
+                const workspace = document.getElementById('telemetryWorkspace');
+                workspace.classList.remove('view-chart', 'view-table', 'view-split');
+                workspace.classList.add(`view-${mode}`);
+
+                document.querySelectorAll('#viewModeBar .viewBtn').forEach((btn) => {
+                    btn.setAttribute('aria-pressed', String(btn.getAttribute('data-view') === mode));
+                });
+
+                if ((mode === 'table' || mode === 'split') && !tableBuilt && latestData) {
                     buildTable(latestData);
                     tableBuilt = true;
                 }
-                wrap.style.display = showing ? 'none' : 'block';
-                document.getElementById('tableToggle').innerText = showing ? 'View as table' : 'Hide table';
+                if (mode === 'chart' || mode === 'split') {
+                    if (needsChartRefresh && latestData) {
+                        render();
+                        needsChartRefresh = false;
+                    }
+                    requestAnimationFrame(() => {
+                        if (typeof Plotly !== 'undefined') Plotly.Plots.resize('graph');
+                    });
+                }
+            }
+
+            document.getElementById('viewModeBar').addEventListener('click', (e) => {
+                const btn = e.target.closest('.viewBtn');
+                if (!btn) return;
+                setViewMode(btn.getAttribute('data-view'));
             });
 
             mql.addEventListener('change', render);
-            window.addEventListener('resize', () => Plotly.Plots.resize('graph'));
+            window.addEventListener('resize', () => {
+                if (typeof Plotly !== 'undefined' && activeView !== 'table' && latestData) {
+                    Plotly.Plots.resize('graph');
+                }
+            });
 
             (function initThemeToggle() {
                 const btn = document.getElementById('themeToggle');
@@ -608,32 +750,121 @@
                 const loader = document.getElementById('loader');
                 loader.style.display = '';
                 loader.innerText = message;
-                document.getElementById('graph').style.display = 'none';
-                document.getElementById('tableToggle').style.display = 'none';
+                document.getElementById('viewToolbarRow').style.display = 'none';
+                document.getElementById('telemetryWorkspace').style.display = 'none';
+            }
+
+            const VALID_FILTERS = new Set(['all', 'suspect', 'polar', 'clean']);
+            const FILTER_LABELS = {
+                all: '',
+                suspect: ' · Suspected',
+                polar: ' · Polar H10',
+                clean: ' · Accurate',
+            };
+
+            function runHasPositive(run) {
+                const g = Array.isArray(run.garmin_flags) ? run.garmin_flags : [];
+                const f = Array.isArray(run.fitbit_flags) ? run.fitbit_flags : [];
+                return g.concat(f).some((fl) => typeof fl === 'string' && fl.startsWith('positive_'));
+            }
+
+            function runIsClean(run) {
+                const g = Array.isArray(run.garmin_flags) ? run.garmin_flags : [];
+                const f = Array.isArray(run.fitbit_flags) ? run.fitbit_flags : [];
+                const all = g.concat(f);
+                return all.length > 0 && all.every((fl) => fl === 'negative');
+            }
+
+            function filterRunsList(manifest, filterKey) {
+                const runs = Array.isArray(manifest) ? manifest : [];
+                if (filterKey === 'suspect') return runs.filter(runHasPositive);
+                if (filterKey === 'polar') return runs.filter((r) => Boolean(r.polar_device_name));
+                if (filterKey === 'clean') return runs.filter(runIsClean);
+                return runs;
+            }
+
+            function updateBackLink(effectiveFilter) {
+                const backLink = document.getElementById('backLink');
+                if (!backLink) return;
+                backLink.href = effectiveFilter && effectiveFilter !== 'all'
+                    ? `index.html?filter=${encodeURIComponent(effectiveFilter)}#runs`
+                    : 'index.html#runs';
+            }
+
+            function renderRunStepper(manifest, currentRunId, requestedFilter) {
+                const reqFilter = VALID_FILTERS.has(requestedFilter) ? requestedFilter : 'all';
+                if (!Array.isArray(manifest) || !manifest.length) {
+                    updateBackLink(reqFilter);
+                    return;
+                }
+                let effectiveFilter = reqFilter;
+                let list = filterRunsList(manifest, effectiveFilter);
+                let idx = list.findIndex((r) => String(r.id) === String(currentRunId));
+                if (idx === -1 && effectiveFilter !== 'all') {
+                    effectiveFilter = 'all';
+                    list = filterRunsList(manifest, 'all');
+                    idx = list.findIndex((r) => String(r.id) === String(currentRunId));
+                }
+                updateBackLink(effectiveFilter);
+                if (idx === -1) return;
+
+                const stepper = document.getElementById('runStepper');
+                const prevBtn = document.getElementById('stepperPrev');
+                const nextBtn = document.getElementById('stepperNext');
+                const countEl = document.getElementById('stepperCount');
+
+                const filterLabel = FILTER_LABELS[effectiveFilter] || '';
+                countEl.textContent = `${idx + 1} / ${list.length}${filterLabel}`;
+
+                const setBtn = (el, targetRun) => {
+                    if (targetRun) {
+                        el.href = `run.html?id=${encodeURIComponent(targetRun.id)}&filter=${encodeURIComponent(effectiveFilter)}`;
+                        el.setAttribute('aria-disabled', 'false');
+                        el.removeAttribute('tabindex');
+                    } else {
+                        el.removeAttribute('href');
+                        el.setAttribute('aria-disabled', 'true');
+                        el.setAttribute('tabindex', '-1');
+                    }
+                };
+                setBtn(prevBtn, idx > 0 ? list[idx - 1] : null);
+                setBtn(nextBtn, idx < list.length - 1 ? list[idx + 1] : null);
+                stepper.style.display = 'inline-flex';
             }
 
             const params = new URLSearchParams(window.location.search);
             const runId = params.get('id');
+            const requestedFilter = params.get('filter') || 'all';
+            updateBackLink(VALID_FILTERS.has(requestedFilter) ? requestedFilter : 'all');
 
             if (!runId) {
                 showLoaderMessage('No run selected. Go back to the run list and pick a run to view.');
             } else {
-                fetch(`data/${encodeURIComponent(runId)}.json`)
-                    .then(response => {
+                Promise.all([
+                    fetch(`data/${encodeURIComponent(runId)}.json`).then(response => {
                         if (!response.ok) {
                             throw new Error(`Run ${runId} was not found (HTTP ${response.status}).`);
                         }
                         return response.json();
-                    })
-                    .then(data => {
+                    }),
+                    fetch('data/index.json')
+                        .then(response => (response.ok ? response.json() : null))
+                        .catch(() => null),
+                ])
+                    .then(([data, manifest]) => {
                         if (data.error) {
                             showLoaderMessage('Backend Error: ' + data.error);
                             return;
                         }
 
+                        renderRunStepper(manifest, runId, requestedFilter);
+
                         document.getElementById('loader').style.display = 'none';
+                        document.getElementById('viewToolbarRow').style.display = '';
+                        document.getElementById('telemetryWorkspace').style.display = '';
                         latestData = data;
                         render();
+                        requestAnimationFrame(() => { if (typeof Plotly !== 'undefined') Plotly.Plots.resize('graph'); });
 
                         const primaryName = data.garmin_device_name || 'Garmin';
                         const fitbitName = data.fitbit_device_name || 'Fitbit';
