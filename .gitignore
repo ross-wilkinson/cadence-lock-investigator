@@ -11,3 +11,10 @@ CADENCE_LOCK_DETECTOR_PROPOSAL.md
 CADENCE_LOCK_LITERATURE_NOTES.md
 WEARABLE_HR_VALIDATION_FRAMEWORK_PROPOSAL.md
 phase1_eda/
+
+# Internal working notes: kept locally, not published
+AGENTS.md
+CLAUDE.md
+HANDOFF.md
+.github/directives/
+.claude/
